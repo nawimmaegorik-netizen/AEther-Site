@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AEther 0.1.1 — Personal Digital Ecosystem</title>
+<title>AETHER 0.4.0 — Personal AI Assistant</title>
 <style>
 :root{
   --bg:#020617;
@@ -733,7 +733,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER CORE · FOUNDATION</div>
       <h3>Розумний стиль.<br>Чіткі межі.</h3>
-      <p>AEther 0.1.1 — фінальний дизайн локального прототипу: адаптивна манера спілкування, локальна пам'ять взаємодій, правила поваги та незалежна кнопка зупинки.</p>
+      <p>AETHER 0.4.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
       <div class="mascot-slot" aria-hidden="true">
         <div class="mascot-avatar calm" id="mascotAvatar">
           <div class="mascot-rings">
@@ -767,7 +767,7 @@ select.field{
       <div class="metric-label">SESSION TIME</div>
     </div>
     <div class="panel">
-      <div class="metric">0.1.1</div>
+      <div class="metric">0.4.0</div>
       <div class="metric-label">CORE VERSION</div>
     </div>
     <div class="panel">
@@ -797,7 +797,7 @@ select.field{
   <div class="panel chat-shell">
     <div class="chat-list" id="chatList" aria-label="Список чатів"></div>
     <div class="messages" id="messages">
-      <div class="message bot"><small>AEther</small>Привіт. Я AEther 0.1.1. Поки що це локальне демонстраційне ядро, а не підключена мовна модель. Можемо перевірити мій стиль спілкування або ввести /help.</div>
+      <div class="message bot"><small>AEther</small>Привіт! Я AETHER. Обери Auto, Local AI або Cloud AI у Налаштуваннях. Auto використовує локальну модель, якщо вона готова, інакше переходить на Cloud AI.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input id="chatInput" autocomplete="off" placeholder="Напиши повідомлення..." aria-label="Повідомлення">
@@ -1081,7 +1081,7 @@ select.field{
     <button class="btn" id="clearLog">Очистити</button>
   </div>
   <div class="panel" id="activityLog">
-    <div class="log-item"><strong>Запущено AEther 0.1.1</strong><br>Локальне ядро готове.</div>
+    <div class="log-item"><strong>Запущено AETHER 0.4.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
   </div>
 </section>
 
@@ -1125,7 +1125,7 @@ select.field{
       <input type="checkbox" id="profanitySetting" checked>
     </div>
     <div class="setting">
-      <div><strong>Версія</strong><span class="tag">0.1.1</span></div>
+      <div><strong>Версія</strong><span class="tag">0.4.0</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px">
       <button class="btn" id="exportData2">Експорт даних</button>
@@ -1141,7 +1141,7 @@ select.field{
 <section class="view" id="plans">
   <div class="page-head">
     <div>
-      <div class="eyebrow">ACCESS TIERS / 0.1.1</div>
+      <div class="eyebrow">ACCESS TIERS / 0.4.0</div>
       <h2>Плани доступу</h2>
     </div>
     <span class="tag">PREVIEW</span>
@@ -1176,13 +1176,13 @@ select.field{
     </article>
   </div>
   <div class="notice" style="margin-top:14px">
-    Важливо: У версії 0.1.1 серверна частина вже передбачає ліміти Free 65 та Premium 150 запитів на день. Вони запрацюють після розгортання backend і підключення AI-провайдера. Оплата поки не реалізована.
+    Ліміти: Free — до 65 запитів на день, Premium — до 150. Для Cloud AI потрібен налаштований провайдер на сервері. Внутрішня оплата Premium поки не реалізована.
   </div>
 </section>
 
 </main>
 </div>
-<footer>AEther 0.1.1 • PERSONAL DIGITAL ECOSYSTEM • WEB PROTOTYPE</footer>
+<footer>AETHER 0.4.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
 </div>
 
 <div class="modal-backdrop" id="welcomeModal">
@@ -1546,10 +1546,10 @@ async function selectChat(id){
   await loadChats();
  }catch(error){addMessage(error.message,'bot')}
 }
-function exportData(){const blob=new Blob([JSON.stringify({version:'0.1.1',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.1.1-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
+function exportData(){const blob=new Blob([JSON.stringify({version:'0.4.0',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AETHER-0.4.0-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
-$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AEther 0.1.1?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.4.0?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
 if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
 $('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
 
