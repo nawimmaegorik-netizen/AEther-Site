@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f">
+<title>AEther 0.0.6 — Friends Access Foundation</title>
+<style>
+:root{--bg:#06101d;--panel:rgba(13,29,48,.9);--panel2:rgba(19,41,63,.75);--line:rgba(83,190,255,.2);--cyan:#54d9ff;--blue:#438dff;--text:#e8f6ff;--muted:#91aabd;--good:#67e6bd;--warn:#ffd27a;--danger:#ff8296;--shadow:0 0 28px rgba(48,174,255,.12)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 75% -10%,#207fc733,transparent 42%),radial-gradient(ellipse at 0 100%,#00ccdc18,transparent 38%),var(--bg)}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#5ebeff18 1px,transparent 1px),linear-gradient(90deg,#5ebeff18 1px,transparent 1px);background-size:34px 34px}button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:1200px;margin:auto;padding:17px;position:relative}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border:1px solid #54d9ff88;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-weight:900;box-shadow:0 0 24px #54d9ff30;letter-spacing:-2px}.brand h1{font-size:18px;letter-spacing:4px;margin:0}.brand small{font-size:10px;letter-spacing:2px;color:var(--muted)}.pill{font-size:11px;padding:8px 11px;border:1px solid #67e6bd55;border-radius:30px;color:var(--good);background:#67e6bd0d}.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:17px}aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}aside{padding:10px;height:max-content;position:sticky;top:10px}.nav-label,.eyebrow{font-size:10px;letter-spacing:2px;color:#6b91ab}.nav-label{padding:12px 9px 7px}.nav-btn{width:100%;padding:11px;text-align:left;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);margin:2px 0}.nav-btn:hover,.nav-btn.active{color:var(--cyan);background:#39a7eb19;border-color:#54d9ff2b}.view{display:none}.view.active{display:block;animation:fade .2s ease}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:4px 0 16px}h2{font-size:24px;margin:5px 0 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel{padding:16px}.hero{grid-column:1/-1;min-height:175px;position:relative;overflow:hidden;padding:22px}.hero:after{content:"";position:absolute;width:185px;height:185px;border:1px solid #54d9ff33;border-radius:50%;right:-45px;top:-58px;box-shadow:0 0 0 18px #54d9ff08,0 0 0 38px #54d9ff06}.hero h3{font-size:26px;margin:10px 0 8px}.hero p{font-size:13px;line-height:1.55;color:var(--muted);max-width:600px}.metric{font-size:25px;color:var(--cyan);margin:8px 0 2px}.metric-label{font-size:10px;color:var(--muted);letter-spacing:1px}.section-title{font-size:13px;margin:0 0 12px}.mini-row,.setting{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #78b4dc18;font-size:12px}.mini-row:last-child,.setting:last-child{border:0}.tag{color:var(--good);font-size:10px}.btn{border:1px solid #54d9ff55;border-radius:10px;padding:10px 13px;background:#338fbe17;color:var(--cyan)}.btn.primary{background:linear-gradient(135deg,#62e2ff,#4b9dff);color:#031421;font-weight:750;border:0}.btn.danger{border-color:#ff829677;color:#ff9bab;background:#ff829610}.btn:disabled{opacity:.4;cursor:not-allowed}.chat-shell{height:min(64vh,610px);min-height:390px;display:flex;flex-direction:column}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:2px 2px 12px}.message{max-width:89%;padding:11px 13px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.message.bot{align-self:flex-start;background:#3175a126;border:1px solid #54d9ff24}.message.user{align-self:flex-end;background:#3989ff2b;border:1px solid #5397ff35}.message small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:5px}.chat-form{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}.chat-form input,.field{min-width:0;width:100%;background:#040e19c9;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;outline:none}.chat-form input:focus,.field:focus{border-color:#54d9ff99}.module{display:flex;justify-content:space-between;gap:12px;align-items:center}.module strong{font-size:13px}.module p{font-size:11px;color:var(--muted);margin:4px 0 0}.state{font-size:10px;color:var(--good);border:1px solid #67e6bd44;border-radius:20px;padding:6px 8px;white-space:nowrap}.log-item{border-left:2px solid #54d9ff88;padding:3px 0 10px 12px;margin:4px 0;font-size:12px;color:var(--muted)}.log-item strong{color:var(--text)}.setting input{width:18px;height:18px;accent-color:var(--cyan)}.copy{font-size:11px;line-height:1.6;color:var(--muted)}.terms h3{font-size:14px;color:var(--cyan);margin:17px 0 6px}.terms p,.terms li{font-size:12px;line-height:1.65;color:#b8cbd9}.terms ul{padding-left:19px}.notice{border:1px solid #ffd27a55;background:#ffd27a0b;color:#f4d99e;padding:12px;border-radius:11px;font-size:11px;line-height:1.5}.stopbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.stop-state{font-size:11px;color:var(--good)}.stop-state.stopped{color:var(--danger)}.bar{height:6px;border-radius:9px;background:#54d9ff17;overflow:hidden}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .2s}footer{text-align:center;color:#58748b;font-size:10px;padding:20px 0 6px;letter-spacing:1px}.modal-backdrop{position:fixed;inset:0;background:#020812eF;z-index:10;display:none;place-items:center;padding:18px}.modal-backdrop.show{display:grid}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:#0b1c2d;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 80px #0009}.modal h2{margin-top:0}.check{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:#c5d8e6;margin:13px 0}.check input{margin-top:3px;accent-color:var(--cyan)}@media(max-width:740px){.app{padding:12px}.layout{grid-template-columns:1fr}aside{position:static;display:flex;overflow:auto;gap:4px;padding:6px}.nav-label{display:none}.nav-btn{width:auto;flex:0 0 auto;text-align:center;white-space:nowrap;padding:9px 11px;font-size:11px}.grid{gap:9px}.panel{padding:13px}h2{font-size:21px}}@media(max-width:410px){.grid{grid-template-columns:1fr}.hero{grid-column:auto}.pill{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">A</div><div><h1>AEther</h1><small>PERSONAL DIGITAL ECOSYSTEM</small></div></div><div class="pill" id="topStatus">● LOCAL CORE ONLINE</div></header>
+<div class="layout">
+<aside><div class="nav-label">NAVIGATION</div>
+<button class="nav-btn active" data-view="dashboard">⌂　Панель</button><button class="nav-btn" data-view="chat">◈　Чат</button><button class="nav-btn" data-view="aiCore">✧　AI Core</button><button class="nav-btn" data-view="telegram">➤　Telegram</button><button class="nav-btn" data-view="friends">♧　Доступ друзів</button><button class="nav-btn" data-view="personality">✧　Особистість</button><button class="nav-btn" data-view="memory">◉　Пам'ять взаємодій</button><button class="nav-btn" data-view="guardian">⛨　Guardian STOP</button><button class="nav-btn" data-view="terms">▤　Умови</button><button class="nav-btn" data-view="modules">▦　Модулі</button><button class="nav-btn" data-view="activity">≋　Активність</button><button class="nav-btn" data-view="settings">⚙　Налаштування</button></aside>
+<main>
+<section class="view active" id="dashboard"><div class="page-head"><div><div class="eyebrow">OVERVIEW / 004</div><h2>Панель керування</h2></div><span class="muted" id="dateNow" style="font-size:11px"></span></div><div class="grid">
+<div class="panel hero"><div class="eyebrow">PERSONALITY & GUARDIAN FOUNDATION</div><h3>Розумний стиль.<br>Чіткі межі.</h3><p>AEther 0.0.5 розвиває локальний прототип: адаптивна манера спілкування, локальна пам'ять взаємодій, правила поваги та незалежна кнопка зупинки.</p><div class="stopbar"><span class="stop-state" id="dashStop">● Асистент активний</span><button class="btn danger" id="quickStop">STOP</button></div></div>
+<div class="panel"><div class="metric" id="sessionTime">00:00</div><div class="metric-label">SESSION TIME</div></div><div class="panel"><div class="metric">0.0.6</div><div class="metric-label">CORE VERSION</div></div>
+<div class="panel"><h3 class="section-title">Стан компонентів</h3><div class="mini-row"><span>Локальне ядро</span><span class="tag">ONLINE</span></div><div class="mini-row"><span>Мовна AI-модель</span><span class="muted">Не підключена</span></div><div class="mini-row"><span>Пам'ять взаємодій</span><span class="tag" id="memoryCount">0 записів</span></div><div class="mini-row"><span>Згода з умовами</span><span class="tag" id="agreementState">Не підтверджено</span></div></div>
+<div class="panel"><h3 class="section-title">Швидкий доступ</h3><div class="mini-row"><span>Відкрити чат</span><button class="btn" data-go="chat">Перейти →</button></div><div class="mini-row"><span>Перевірити правила</span><button class="btn" data-go="terms">Перейти →</button></div><div class="mini-row"><span>Резервна копія</span><button class="btn" id="exportData">Експорт JSON</button></div></div>
+</div></section>
+<section class="view" id="chat"><div class="page-head"><div><div class="eyebrow">INTERFACE / 004</div><h2>Чат AEther</h2></div><span class="muted" style="font-size:10px">LOCAL DEMO CORE</span></div><div class="panel chat-shell"><div class="messages" id="messages"><div class="message bot"><small>AEther</small>Привіт. Я AEther 0.0.5. Поки що це локальне демонстраційне ядро, а не підключена мовна модель. Можемо перевірити мій стиль спілкування або ввести /help.</div></div><form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Напиши повідомлення..." aria-label="Повідомлення"><button class="btn primary" type="submit">Надіслати</button></form></div><div class="mini-row"><span class="muted">Стан чату</span><span id="chatState" class="tag">Відкритий</span></div><div class="stopbar" style="margin-top:9px"><button class="btn" id="newChat">Новий чат</button><button class="btn danger" id="chatStop">STOP</button><span class="muted" style="font-size:10px">STOP призупиняє відповіді цього прототипу.</span></div>
+</section>
+<section class="view" id="aiCore">
+<div class="page-head"><div><div class="eyebrow">INTELLIGENCE ARCHITECTURE / 011</div><h2>AEther AI Core</h2></div><span class="muted" style="font-size:10px">FOUNDATION / LOCAL ENGINE</span></div>
+<div class="grid">
+ <div class="panel hero">
+  <div class="eyebrow">TASK ORCHESTRATION</div><h3>Спочатку зрозуміти.<br>Потім діяти.</h3>
+  <p>AI Core аналізує запит, пропонує план і вибирає інструменти з доступного реєстру. Це локальна логіка прототипу — мовна модель та реальне виконання зовнішніх дій ще не підключені.</p>
+  <div class="stopbar"><span class="stop-state" id="coreStatus">● CORE READY</span><span class="muted" style="font-size:10px">Guardian: <b id="coreGuardian">ACTIVE</b></span></div>
+ </div>
+ <div class="panel" style="grid-column:1/-1">
+  <h3 class="section-title">AI Gateway — підготовка з'єднання</h3>
+  <p class="copy">AEther буде звертатися до мовної моделі через окремий backend. Адреса сервера зберігається локально; API-ключі в HTML не вводяться й не зберігаються.</p>
+  <div class="mini-row"><span>Стан AI Gateway</span><strong id="gatewayStatus">BACKEND НЕ НАЛАШТОВАНО</strong></div>
+  <label class="copy" for="gatewayUrl">Адреса backend-сервера</label>
+  <input class="field" id="gatewayUrl" type="url" inputmode="url" placeholder="https://your-server.example" autocomplete="url" style="margin-top:7px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn" id="saveGateway">Зберегти адресу</button>
+   <button class="btn primary" id="checkGateway">Перевірити з'єднання</button>
+  </div>
+  <p class="copy" id="gatewayDetail" style="margin-top:10px">Справжня мовна модель ще не підключена. Перевірка працюватиме після запуску backend із маршрутом /health.</p>
+  <div class="notice" style="margin-top:12px">Не вставляй сюди API-ключ. Для перевірки сервер має відповідати на GET /health та дозволяти запити з локального браузера (CORS).</div>
+ </div>
+ <div class="panel" style="grid-column:1/-1">
+  <h3 class="section-title">Нове завдання</h3>
+  <textarea class="field" id="taskInput" rows="3" placeholder="Наприклад: проаналізуй Python-код, знайди помилки та запропонуй виправлення"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn primary" id="analyzeTask">Проаналізувати завдання</button>
+   <button class="btn" id="clearTask">Очистити</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h3 class="section-title">Task Analyzer</h3>
+  <div class="mini-row"><span>Тип завдання</span><strong id="taskType">Очікує запит</strong></div>
+  <div class="mini-row"><span>Складність</span><strong id="taskComplexity">—</strong></div>
+  <div class="mini-row"><span>Ризик</span><strong id="taskRisk">—</strong></div>
+  <div class="mini-row"><span>Режим</span><strong id="taskMode">—</strong></div>
+ </div>
+ <div class="panel">
+  <h3 class="section-title">Autonomy Manager</h3>
+  <p class="copy">Режим визначає, як AEther поводиться з планом. Guardian STOP завжди має пріоритет.</p>
+  <select class="field" id="autonomyMode" aria-label="Режим автономності">
+   <option value="adaptive">Адаптивний — рекомендовано</option>
+   <option value="guided">Контрольований — підтверджувати кроки</option>
+   <option value="independent">Самостійний — лише безпечні локальні кроки</option>
+  </select>
+  <div class="mini-row"><span>Потрібне підтвердження</span><strong id="approvalState">—</strong></div>
+ </div>
+ <div class="panel">
+  <h3 class="section-title">Task Planner</h3>
+  <div id="taskPlan" class="copy">Після аналізу тут з'явиться попередній план.</div>
+ </div>
+ <div class="panel">
+  <h3 class="section-title">Tool Registry</h3>
+  <div id="toolChoices" class="copy">Інструменти будуть підібрані після аналізу.</div>
+ </div>
+ <div class="panel" style="grid-column:1/-1">
+  <h3 class="section-title">Decision Transparency</h3>
+  <div id="decisionExplain" class="copy">Тут буде пояснення класифікації та вибору інструментів.</div>
+  <div class="notice" style="margin-top:12px">Важливо: ця версія демонструє планування на основі правил. Вона не виконує код, не читає Telegram, не звертається до інтернету й не має підключеної мовної моделі.</div>
+ </div>
+</div>
+</section>
+<section class="view" id="telegram"><div class="page-head"><div><div class="eyebrow">TELEGRAM LAUNCH BRIDGE / 010</div><h2>Підключення Telegram</h2></div><span class="muted" style="font-size:10px">ANDROID APP LAUNCH</span></div>
+<div class="grid"><div class="panel hero"><div class="eyebrow">AEther × TELEGRAM</div><h3>Почни з інструкції.</h3><p>Цей модуль допоможе відкрити Telegram із AEther. Спершу ознайомся з тим, як працюватиме майбутня інтеграція та які можливості доступні зараз.</p><button class="btn primary" id="telegramPrepare">Підготувати запуск →</button></div>
+<div class="panel"><h3 class="section-title">Як користуватися</h3><div class="mini-row"><span>1. Прочитай інструкцію</span><span class="tag">Зараз</span></div><div class="mini-row"><span>2. Натисни «Підготувати запуск»</span><span class="tag">Далі</span></div><div class="mini-row"><span>3. Підтверди відкриття Telegram</span><span class="tag">Далі</span></div><div class="mini-row"><span>4. Повернися в AEther після роботи</span><span class="tag">Готово</span></div></div>
+<div class="panel"><h3 class="section-title">Що доступно зараз</h3><div class="mini-row"><span>Відкриття застосунку Telegram</span><span class="tag">Підтримується</span></div><div class="mini-row"><span>Читання приватних повідомлень</span><span class="muted">Не підключено</span></div><div class="mini-row"><span>Автоматичне створення відповідей</span><span class="muted">Не підключено</span></div><div class="mini-row"><span>Відправлення від твого імені</span><span class="muted">Не підключено</span></div></div>
+<div class="panel"><h3 class="section-title">Важливо про приватність</h3><p class="copy">Поточна версія лише запускає Telegram через системне посилання. Вона не читає листування, не отримує доступ до контактів і нічого не надсилає. Для майбутнього аналізу повідомлень потрібне окреме підключення з чіткими дозволами та твоїм контролем.</p><div class="notice">Не вставляй у прототип паролі, коди входу або Telegram-сесійні дані. Нікому не передавай код підтвердження.</div></div></div></section>
+<section class="view" id="personality"><div class="page-head"><div><div class="eyebrow">PERSONA ENGINE / 003</div><h2>Особистість AEther</h2></div></div><div class="grid"><div class="panel"><h3 class="section-title">Адаптивний стиль</h3><div class="mini-row"><span>Нормальне спілкування</span><span class="tag">Friendly</span></div><div class="mini-row"><span>Неформальність</span><span class="tag">Casual</span></div><div class="mini-row"><span>Іронія та сарказм</span><span class="tag">Contextual</span></div><div class="mini-row"><span>Груба лексика</span><span class="tag">Контекстно</span></div><p class="copy">Цей прототип демонструє кілька стилів на простих правилах. Він не розуміє контекст так, як повноцінна мовна модель.</p></div><div class="panel"><h3 class="section-title">Правила характеру</h3><ul class="copy"><li>Підлаштовувати тон, але не копіювати приниження.</li><li>Відрізняти критику, жарт і цілеспрямовані образи.</li><li>Не вдавати, що має справжні людські почуття.</li><li>Не знижувати якість допомоги через конфлікт.</li><li>У серйозних ситуаціях відповідати спокійно.</li></ul></div></div></section>
+<section class="view" id="memory"><div class="page-head"><div><div class="eyebrow">INTERACTION MEMORY / 004</div><h2>Пам'ять взаємодій</h2></div><button class="btn" id="clearMemory">Очистити пам'ять</button></div><div class="panel"><p class="copy">Тут зберігається локальна коротка статистика конфліктних епізодів для демонстрації Respect Protocol. Це не оцінка особистості людини. Повідомлення зберігаються окремо лише якщо ввімкнено історію чату.</p><div class="mini-row"><span>Зафіксовані конфліктні епізоди</span><strong id="incidentCount">0</strong></div><div class="mini-row"><span>Попередження в поточному чаті</span><strong id="warningCount">0</strong></div><div class="mini-row"><span>Поточний стан</span><strong id="reputationState">Немає зафіксованих порушень</strong></div><div id="memoryLog" style="margin-top:12px"><p class="muted" style="font-size:11px">Поки що записів немає.</p></div></div><div class="notice" style="margin-top:12px">Майбутня версія має дати користувачу змогу переглядати, виправляти й видаляти збережені висновки. Локальний прототип не надсилає ці дані на сервер.</div></section>
+<section class="view" id="guardian"><div class="page-head"><div><div class="eyebrow">GUARDIAN PROTOCOL / 005</div><h2>Незалежна зупинка</h2></div></div><div class="panel"><div class="stopbar"><div><div class="eyebrow">EMERGENCY CONTROL</div><h2 style="font-size:28px;color:var(--danger)">STOP</h2></div><div style="flex:1"></div><button class="btn danger" id="guardianStop">Зупинити AEther</button><button class="btn" id="resumeAether">Відновити</button></div><p class="copy">У цьому вебпрототипі STOP блокує відповіді локального чату, анімацію/таймер сесії та демонстраційні дії. Це не системний аварійний вимикач Android і не може завершити інші програми чи хмарні процеси.</p><div class="mini-row"><span>Стан</span><strong id="guardianState">ACTIVE</strong></div><div class="mini-row"><span>Зміни правил Guardian через чат</span><strong>ЗАБОРОНЕНО</strong></div><div class="mini-row"><span>Автоматичний перезапуск після STOP</span><strong>ВИМКНЕНО</strong></div></div></section>
+<section class="view" id="terms"><div class="page-head"><div><div class="eyebrow">TERMS & AGREEMENT / 006</div><h2>Умови використання</h2></div><span class="muted" style="font-size:10px">DRAFT 0.2</span></div><div class="panel terms" id="termsText"><div class="notice">Це проєкт правил для прототипу, а не юридично перевірений документ. Перед публічним запуском потрібні окремі Умови використання та Політика конфіденційності, перевірені відповідно до законодавства ЄС.</div>
+<h3>1. Призначення сервісу</h3><p>AEther — програмний AI-помічник для спілкування, навчання, творчості, аналізу та виконання дозволених користувачем завдань. В окремих версіях функції можуть бути обмежені або працювати в демонстраційному режимі.</p>
+<h3>2. Повага та взаємодія</h3><ul><li>Не використовуйте сервіс для переслідування, погроз, приниження чи зловживання функціями.</li><li>Критика, незгода, емоційність, сленг і дружні жарти самі по собі не є порушенням.</li><li>AEther може попереджати про повторювану цілеспрямовану образливу поведінку та завершувати конкретну сесію після кількох попереджень.</li><li>Обмеження мають бути пропорційними, поясненими та доступними для перегляду/оскарження.</li></ul>
+<h3>3. Межі AI</h3><p>AEther може помилятися, неправильно розуміти контекст або створювати неточну інформацію. Він не є людиною, не має підтверджених людських почуттів і не замінює фахову допомогу у важливих питаннях.</p>
+<h3>4. Приватність і пам'ять</h3><ul><li>Користувач має отримувати зрозумілу інформацію про дані, які обробляються, цілі, строки зберігання та способи видалення.</li><li>Історія повідомлень і короткі висновки про взаємодію мають керуватися окремими налаштуваннями.</li><li>Не можна використовувати історію взаємодій для прихованого покарання або навмисного погіршення якості відповідей.</li></ul>
+<h3>5. Доступ до пристрою</h3><p>Доступ до Android-функцій надається лише через системні дозволи та зрозумілі дії користувача. Користувач може відкликати дозволи. AI не може самостійно розширювати свої системні права або змінювати Guardian Protocol.</p>
+<h3>6. Безпека та припинення сесії</h3><p>У разі повторних порушень правил AEther може попередити користувача та закрити поточний чат. Нова сесія не повинна автоматично означати безстрокове покарання. Користувач має мати спосіб оскаржити помилкове обмеження.</p>
+<h3>7. Зміни умов</h3><p>Істотні зміни умов мають бути показані користувачу до набрання чинності. Сервіс повинен зберігати номер і дату редакції, з якою користувач погодився.</p>
+<h3>8. Контакти та скарги</h3><p>До публічного запуску власник AEther має вказати реальний спосіб зв'язку для запитів щодо приватності, обмежень і помилок. У цьому локальному прототипі такого каналу ще немає.</p>
+<div class="notice">Підтвердження нижче лише зберігається в локальному браузері як демонстрація. Воно не створює акаунт і не є юридичною згодою на реальний сервіс.</div>
+<label class="check"><input type="checkbox" id="termsCheck"> Я ознайомився(-лася) з демонстраційними Умовами використання AEther.</label><label class="check"><input type="checkbox" id="privacyCheck"> Я ознайомився(-лася) з поясненням щодо приватності та локального зберігання даних.</label><button class="btn primary" id="acceptTerms">Підтвердити ознайомлення</button><p class="copy" id="acceptedLabel">Статус: ще не підтверджено.</p></div></section>
+<section class="view" id="modules"><div class="page-head"><div><div class="eyebrow">ARCHITECTURE / 007</div><h2>Модулі</h2></div></div><div class="grid"><div class="panel module"><div><strong>Local Core</strong><p>Команди та локальна логіка</p></div><span class="state">ACTIVE</span></div><div class="panel module"><div><strong>Persona Engine</strong><p>Демонстраційні стилі відповідей</p></div><span class="state">BASIC</span></div><div class="panel module"><div><strong>Interaction Memory</strong><p>Локальна статистика взаємодій</p></div><span class="state">BASIC</span></div><div class="panel module"><div><strong>Respect Protocol</strong><p>Попередження та закриття сесії</p></div><span class="state">BASIC</span></div><div class="panel module"><div><strong>Guardian STOP</strong><p>Зупинка відповідей прототипу</p></div><span class="state">ACTIVE</span></div><div class="panel module"><div><strong>Telegram Launch Bridge</strong><p>Запуск Telegram через Android deep link</p></div><span class="state">BASIC</span></div><div class="panel module"><div><strong>Cloud AI / Android Message Bridge</strong><p>Читання повідомлень та AI-відповіді ще не підключені</p></div><span class="state" style="color:var(--muted)">PLANNED</span></div></div></section>
+<section class="view" id="activity"><div class="page-head"><div><div class="eyebrow">SYSTEM LOG / 008</div><h2>Активність</h2></div><button class="btn" id="clearLog">Очистити</button></div><div class="panel" id="activityLog"><div class="log-item"><strong>Запущено AEther 0.0.5</strong><br>Локальне ядро готове.</div></div></section>
+<section class="view" id="settings"><div class="page-head"><div><div class="eyebrow">CONFIGURATION / 009</div><h2>Налаштування</h2></div></div><div class="panel"><div class="setting"><div><strong>Зберігати історію чату</strong><div class="muted">Локально в цьому браузері</div></div><input type="checkbox" id="historySetting" checked></div><div class="setting"><div><strong>Зберігати пам'ять взаємодій</strong><div class="muted">Локальні підсумкові записи</div></div><input type="checkbox" id="memorySetting" checked></div><div class="setting"><div><strong>Ненормативна лексика</strong><div class="muted">Дозволити помірне віддзеркалення стилю в демо</div></div><input type="checkbox" id="profanitySetting" checked></div><div class="setting"><div><strong>Версія</strong><span class="tag">0.0.6</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px"><button class="btn" id="exportData2">Експорт даних</button><button class="btn danger" id="resetButton">Скинути локальні дані</button></div></div><div class="notice" style="margin-top:12px">Усі дані цього прототипу зберігаються локально в сховищі браузера на цьому пристрої. Не вводь сюди паролі, приватні ключі або конфіденційні повідомлення.</div></section>
+
+<section class="view" id="friends">
+ <div class="page-head"><div><div class="eyebrow">INVITATION SYSTEM / 006</div><h2>Доступ друзів</h2></div><span class="tag">FOUNDATION</span></div>
+ <div class="panel">
+  <h3 class="section-title">Підключення сервера</h3>
+  <p class="copy">Керування запрошеннями працює через захищений Backend. Адреса сервера береться з налаштувань, а адміністративний токен використовується лише в поточній вкладці й не зберігається.</p>
+  <label class="copy" for="friendAdminToken">Адміністративний токен</label>
+  <input class="field" id="friendAdminToken" type="password" autocomplete="off" placeholder="Введи токен адміністратора" style="margin-top:7px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn" id="friendLoad">Перевірити та завантажити запрошення</button>
+   <button class="btn" id="friendClearToken">Очистити токен</button>
+  </div>
+  <div class="mini-row"><span>Стан системи запрошень</span><strong id="friendApiStatus">BACKEND НЕ ПЕРЕВІРЕНО</strong></div>
+  <p class="copy" id="friendApiMessage">Спочатку налаштуй адресу Backend у розділі AI Core / Gateway.</p>
+ </div>
+ <div class="grid" style="margin-top:13px">
+  <div class="panel">
+   <h3 class="section-title">Створити запрошення</h3>
+   <label class="copy" for="friendInviteHours">Термін дії (години)</label>
+   <input class="field" id="friendInviteHours" type="number" min="1" max="168" value="24" style="margin-top:7px">
+   <button class="btn primary" id="friendCreate" style="margin-top:10px">Створити одноразове посилання</button>
+   <div id="friendNewInvite" class="copy" style="margin-top:12px;overflow-wrap:anywhere">Посилання з'явиться тут після успішного створення.</div>
+  </div>
+  <div class="panel">
+   <h3 class="section-title">Правила запрошень</h3>
+   <div class="mini-row"><span>Використання</span><span class="tag">ОДИН РАЗ</span></div>
+   <div class="mini-row"><span>Стандартний термін</span><strong>24 години</strong></div>
+   <div class="mini-row"><span>Максимальний термін</span><strong>168 годин</strong></div>
+   <div class="mini-row"><span>Відкриття посилання</span><strong>Не витрачає запрошення</strong></div>
+   <div class="mini-row"><span>Повторне використання</span><strong>Заборонено</strong></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:13px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="section-title" style="margin:0">Список запрошень</h3><button class="btn" id="friendRefresh">Оновити список</button></div>
+  <div id="friendInviteList" class="copy" style="margin-top:12px">Поки що список не завантажено.</div>
+ </div>
+ <div class="notice" style="margin-top:13px">Важливо: це фундамент системи запрошень. Після розгортання Backend можна створювати, переглядати та відкликати запрошення. Повне підключення авторизації до чатів, пам'яті та окремих даних кожного акаунта є наступним етапом — ця локальна демоверсія поки не забезпечує ізоляцію акаунтів.</div>
+</section>
+
+</main></div><footer>AEther 0.0.6 • FRIENDS ACCESS FOUNDATION • WEB PROTOTYPE</footer></div>
+<div class="modal-backdrop" id="welcomeModal"><div class="modal"><div class="eyebrow">FIRST RUN / DEMO AGREEMENT</div><h2>Перед початком</h2><p class="copy">Ознайомся з демонстраційними умовами та поясненням приватності. Це локальний прототип: реєстрації, облікового запису й юридично чинної згоди тут немає.</p><label class="check"><input type="checkbox" id="welcomeTerms"> Я ознайомився(-лася) з умовами використання.</label><label class="check"><input type="checkbox" id="welcomePrivacy"> Я розумію, що дані зберігаються в браузері цього пристрою.</label><button class="btn primary" id="welcomeAccept" disabled>Продовжити</button><button class="btn" id="welcomeRead">Спочатку переглянути умови</button></div></div>
+<div class="modal-backdrop" id="telegramModal"><div class="modal"><div class="eyebrow">TELEGRAM LAUNCH / CONFIRMATION</div><h2>Відкрити Telegram?</h2><p class="copy">AEther спробує передати команду Android і відкрити встановлений застосунок Telegram. Сам Telegram відкриється окремо від цього сайту.</p><div class="notice">Це лише запуск застосунку. Зв’язок із повідомленнями та AI-відповідями ще не налаштований.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn primary" id="telegramDeepLink" href="tg://">Відкрити Telegram</a><a class="btn" href="https://t.me/" target="_blank" rel="noopener">Відкрити вебверсію</a><button class="btn" id="telegramCancel">Скасувати</button></div></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), KEY='aether-002-state';
+const defaults={history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:''};
+let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
+let start=Date.now(),timer=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Не вдалося зберегти локальні дані')}}
+function log(msg){const el=document.createElement('div');el.className='log-item';const strong=document.createElement('strong');strong.textContent=msg;el.append(strong,document.createElement('br'),document.createTextNode(new Date().toLocaleTimeString('uk-UA')));$('activityLog').prepend(el)}
+function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));log('Відкрито розділ: '+name)}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('telegramPrepare').addEventListener('click',()=>{$('telegramModal').classList.add('show');log('Підготовлено запуск Telegram')});$('telegramCancel').addEventListener('click',()=>{$('telegramModal').classList.remove('show')});$('telegramDeepLink').addEventListener('click',()=>{log('Надіслано запит на відкриття Telegram');$('telegramModal').classList.remove('show')});$('telegramModal').addEventListener('click',e=>{if(e.target===$('telegramModal'))$('telegramModal').classList.remove('show')});
+function addMessage(text,who){const el=document.createElement('div');el.className='message '+who;const small=document.createElement('small');small.textContent=who==='user'?'YOU':'AEther';el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
+function refresh(){ $('incidentCount').textContent=s.incidents.length;$('warningCount').textContent=s.warnings;$('memoryCount').textContent=s.incidents.length+' записів';$('agreementState').textContent=s.accepted?'Підтверджено':'Не підтверджено';$('guardianState').textContent=s.stopped?'STOPPED':'ACTIVE';$('dashStop').textContent=s.stopped?'● AEther зупинено':'● Асистент активний';$('dashStop').className='stop-state'+(s.stopped?' stopped':'');$('chatState').textContent=s.chatClosed?'Закритий':(s.stopped?'Призупинений':'Відкритий');$('reputationState').textContent=s.incidents.length?'Є записи про конфліктні епізоди':'Немає зафіксованих порушень';$('acceptedLabel').textContent=s.accepted?'Статус: ознайомлення підтверджено локально ('+new Date(s.acceptedAt).toLocaleString('uk-UA')+').':'Статус: ще не підтверджено.';$('topStatus').textContent=s.stopped?'● GUARDIAN STOP':'● LOCAL CORE ONLINE';$('chatInput').disabled=s.stopped||s.chatClosed;$('chatForm').querySelector('button').disabled=s.stopped||s.chatClosed}
+function recordIncident(text){if(!s.saveMemory)return;s.incidents.push({at:Date.now(),type:'повторна образлива поведінка',sample:text.slice(0,90)});s.incidents=s.incidents.slice(-100);save();refresh();renderMemory()}
+function renderMemory(){const box=$('memoryLog');box.innerHTML='';if(!s.incidents.length){const p=document.createElement('p');p.className='muted';p.style.fontSize='11px';p.textContent='Поки що записів немає.';box.append(p);return} [...s.incidents].reverse().forEach(x=>{const d=document.createElement('div');d.className='log-item';const b=document.createElement('strong');b.textContent=x.type;d.append(b,document.createElement('br'),document.createTextNode(new Date(x.at).toLocaleString('uk-UA')+' — '+x.sample));box.append(d)})}
+const insultWords=['тупий бот','дебіл','ідіот','нікчема','кончений','заткнись','ти придурок','тупа машина'];
+function isTargetedInsult(t){const q=t.toLowerCase();return insultWords.some(w=>q.includes(w))&&(/\b(ти|тебе|тобі|твої|бот|aether|шi|ші)\b/i.test(q))}
+function isCriticism(t){const q=t.toLowerCase();return /(помилк|неправильн|не працю|погано виконав|не те зробив|не згод|неправда|перероби)/i.test(q)}
+function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.0.6\nЛокальне ядро: ONLINE\nМовна модель: НЕ ПІДКЛЮЧЕНА\nGuardian: '+(s.stopped?'STOPPED':'ACTIVE')+'\nRespect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.0.6 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 0.0.5 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
+function send(text){if(s.stopped||s.chatClosed)return;addMessage(text,'user');let reply='';if(isTargetedInsult(text)&&!isCriticism(text)){s.warnings++;recordIncident(text);if(s.warnings===1)reply='Перше попередження: давай без особистих образ. Критикувати мою роботу можна — краще поясни, що саме не так.';else if(s.warnings===2)reply='Друге попередження. Якщо особисті образи продовжаться, я завершу цю сесію. Конструктивна критика залишається дозволеною.';else{reply='Сесію завершено через повторні особисті образи після попереджень. Ти можеш почати новий чат. Я не знижував якість відповідей і не блокую доступ до AEther.';s.chatClosed=true;log('Поточну сесію завершено після попереджень')}}else{reply=response(text)}addMessage(reply,'bot');if(s.saveHistory){s.history.push({text,reply,at:Date.now()});s.history=s.history.slice(-100)}save();refresh();log('Нове повідомлення в чаті')}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatInput').value.trim();if(!v)return;$('chatInput').value='';send(v)});
+function stop(){s.stopped=true;save();refresh();if($('coreStatus'))$('coreStatus').textContent='● BLOCKED BY GUARDIAN';if($('coreGuardian'))$('coreGuardian').textContent='STOPPED';log('Guardian STOP активовано')}function resume(){s.stopped=false;save();refresh();if($('coreStatus'))$('coreStatus').textContent='● CORE READY';if($('coreGuardian'))$('coreGuardian').textContent='ACTIVE';log('Роботу локального чату відновлено')}
+$('quickStop').onclick=stop;$('chatStop').onclick=stop;$('guardianStop').onclick=stop;$('resumeAether').onclick=resume;
+$('newChat').onclick=()=>{if(s.stopped){alert('Спочатку віднови роботу через Guardian.');return}s.chatClosed=false;s.warnings=0;$('messages').innerHTML='';addMessage('Нову сесію розпочато. Я враховую попередження як локальну статистику, але починаю діалог без покарання.','bot');save();refresh();log('Створено новий чат')};
+$('clearMemory').onclick=()=>{if(!confirm('Очистити локальну пам’ять взаємодій?'))return;s.incidents=[];s.warnings=0;save();refresh();renderMemory();log('Пам’ять взаємодій очищено')};$('clearLog').onclick=()=>{$('activityLog').innerHTML='';log('Журнал очищено')};
+function accept(){if(!$('termsCheck').checked||!$('privacyCheck').checked)return;s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();refresh();log('Підтверджено ознайомлення з умовами')}$('acceptTerms').onclick=accept;
+function welcomeCheck(){$('welcomeAccept').disabled=!$('welcomeTerms').checked||!$('welcomePrivacy').checked}$('welcomeTerms').onchange=welcomeCheck;$('welcomePrivacy').onchange=welcomeCheck;$('welcomeAccept').onclick=()=>{s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();$('welcomeModal').classList.remove('show');refresh();log('Підтверджено ознайомлення з умовами')};$('welcomeRead').onclick=()=>{ $('welcomeModal').classList.remove('show');show('terms')};
+
+// AEther 0.0.6 — Friends Access API client (admin token is memory-only).
+let friendInvitesCache = [];
+function friendBackendUrl(){
+  const raw = (s.backendUrl || $('gatewayUrl')?.value || '').trim();
+  return raw.replace(/\/+$/,'');
+}
+function friendAdminHeaders(){
+  const token = $('friendAdminToken').value.trim();
+  if(!token) throw new Error('Введи адміністративний токен.');
+  return {'Content-Type':'application/json','X-Admin-Token':token};
+}
+function friendStatus(message, ok=false){
+  $('friendApiStatus').textContent = ok ? 'ПІДКЛЮЧЕНО' : 'ПОТРІБНА ПЕРЕВІРКА';
+  $('friendApiStatus').style.color = ok ? 'var(--good)' : 'var(--warn)';
+  $('friendApiMessage').textContent = message;
+}
+async function friendRequest(path, options={}){
+  const base = friendBackendUrl();
+  if(!base) throw new Error('Спочатку збережи адресу Backend у налаштуваннях AI Gateway.');
+  const response = await fetch(base + path, { ...options, headers: {...(options.headers||{})} });
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error || ('HTTP '+response.status));
+  return data;
+}
+async function friendLoadInvites(){
+  try{
+    const data = await friendRequest('/api/admin/invites',{headers:friendAdminHeaders()});
+    friendInvitesCache = Array.isArray(data.invites) ? data.invites : [];
+    friendStatus('Backend відповідає. Завантажено запрошень: '+friendInvitesCache.length,true);
+    friendRenderInvites();
+    log('Список запрошень завантажено');
+  }catch(e){ friendStatus(e.message,false); }
+}
+function friendRenderInvites(){
+  const box=$('friendInviteList'); box.innerHTML='';
+  if(!friendInvitesCache.length){box.textContent='Активних або використаних запрошень не знайдено.';return;}
+  friendInvitesCache.forEach(inv=>{
+    const row=document.createElement('div'); row.className='mini-row';
+    const info=document.createElement('div');
+    const strong=document.createElement('strong'); strong.textContent=inv.status+' · '+new Date(inv.createdAt).toLocaleString();
+    const sub=document.createElement('div'); sub.className='copy'; sub.textContent='Діє до: '+new Date(inv.expiresAt).toLocaleString()+' · Використано: '+(inv.usedAt?new Date(inv.usedAt).toLocaleString():'ні');
+    info.append(strong,sub); row.append(info);
+    if(inv.status==='active'){
+      const btn=document.createElement('button'); btn.className='btn danger'; btn.textContent='Відкликати';
+      btn.onclick=async()=>{try{await friendRequest('/api/admin/invites/'+encodeURIComponent(inv.id),{method:'DELETE',headers:friendAdminHeaders()});await friendLoadInvites()}catch(e){friendStatus(e.message,false)}};
+      row.append(btn);
+    }
+    box.append(row);
+  });
+}
+$('friendLoad').onclick=friendLoadInvites;
+$('friendRefresh').onclick=friendLoadInvites;
+$('friendClearToken').onclick=()=>{$('friendAdminToken').value='';friendStatus('Адміністративний токен очищено з цієї вкладки.',false)};
+$('friendCreate').onclick=async()=>{
+  try{
+    const hours=Number($('friendInviteHours').value||24);
+    if(!Number.isInteger(hours)||hours<1||hours>168) throw new Error('Термін має бути від 1 до 168 годин.');
+    const data=await friendRequest('/api/admin/invites',{method:'POST',headers:friendAdminHeaders(),body:JSON.stringify({expiresInHours:hours})});
+    const box=$('friendNewInvite'); box.innerHTML='';
+    const p=document.createElement('p'); p.textContent='Одноразове посилання (скопіюй і надішли другу):'; box.append(p);
+    const a=document.createElement('a'); a.href=data.inviteUrl; a.textContent=data.inviteUrl; a.target='_blank'; a.rel='noopener'; box.append(a);
+    const copy=document.createElement('button'); copy.className='btn'; copy.textContent='Скопіювати';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(data.inviteUrl);copy.textContent='Скопійовано'}catch(e){copy.textContent='Скопіюй посилання вручну'}};
+    box.append(document.createElement('br'),copy);
+    friendStatus('Запрошення створено. Воно буде використане лише після успішної реєстрації.',true);
+    await friendLoadInvites();
+  }catch(e){friendStatus(e.message,false)}
+};
+
+function exportData(){const blob=new Blob([JSON.stringify({version:'0.0.6',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.0.6-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
+$('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
+$('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AEther 0.0.5?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
+$('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
+
+// AEther AI Core Foundation 0.0.5 — rule-based planning scaffold, not an LLM.
+const coreTools = [
+ {id:'text-analyzer',name:'Text Analyzer',tags:['text','analysis','summary','translate','explain'],risk:'low',desc:'Аналіз тексту та структури запиту'},
+ {id:'code-analyzer',name:'Code Analyzer',tags:['code','python','javascript','html','bug','error','код','помил'],risk:'low',desc:'Статичний огляд коду (без запуску)'},
+ {id:'planner',name:'Task Planner',tags:['plan','steps','project','план','проєкт','завдан'],risk:'low',desc:'Побудова послідовності кроків'},
+ {id:'calculator',name:'Calculator',tags:['calculate','math','числ','обчисл','відсот'],risk:'low',desc:'Математичні обчислення (поки лише вибір інструмента)'},
+ {id:'telegram-bridge',name:'Telegram Bridge',tags:['telegram','телеграм','message','повідом'],risk:'medium',desc:'Майбутній міст для роботи з повідомленнями; зараз не підключений'},
+ {id:'web-research',name:'Web Research',tags:['search','research','latest','знайди','пошук','актуаль'],risk:'medium',desc:'Майбутній пошук; зараз мережеві запити не виконуються'},
+ {id:'file-inspector',name:'File Inspector',tags:['file','document','файл','документ','pdf'],risk:'medium',desc:'Майбутній аналіз файлів; доступу до файлів немає'}
+];
+let lastCoreAnalysis=null;
+function analyzeCoreTask(raw){
+ const q=raw.toLowerCase();
+ const matches=coreTools.filter(t=>t.tags.some(tag=>q.includes(tag)));
+ const chosen=matches.length?matches:[coreTools[0],coreTools[2]];
+ const highRisk=/(send|відправ|надішл|delete|видал|purchase|куп|payment|оплат|publish|опублікуй|run this|виконай код)/i.test(q);
+ const external=chosen.some(t=>t.risk==='medium')||highRisk;
+ const complex=raw.trim().length>150||/(and then|після цього|а потім|кілька|комплекс|повний|створи.*і)/i.test(q);
+ const type=chosen.some(t=>t.id==='code-analyzer')?'Робота з кодом':
+  chosen.some(t=>t.id==='telegram-bridge')?'Комунікація / Telegram':
+  chosen.some(t=>t.id==='web-research')?'Пошук інформації':
+  chosen.some(t=>t.id==='file-inspector')?'Робота з файлами':
+  chosen.some(t=>t.id==='calculator')?'Обчислення':
+  chosen.some(t=>t.id==='planner')?'Планування':'Текст / аналіз';
+ const mode=$('autonomyMode').value;
+ const approval=highRisk||external||mode==='guided';
+ const steps=['Уточнити мету та очікуваний результат','Визначити потрібні інструменти й доступні можливості','Виконати лише дозволені кроки','Перевірити результат і повідомити про обмеження'];
+ if(complex)steps.splice(1,0,'Розбити завдання на менші підзавдання');
+ if(approval)steps.push('Отримати підтвердження перед будь-якою зовнішньою або важливою дією');
+ return {type,complex,highRisk,external,chosen,steps,approval,mode};
+}
+function renderCoreAnalysis(a,raw){
+ $('taskType').textContent=a.type;
+ $('taskComplexity').textContent=a.complex?'Підвищена':'Звичайна';
+ $('taskRisk').textContent=a.highRisk?'Підвищений — потрібен контроль':(a.external?'Помірний':'Низький');
+ $('taskMode').textContent=a.mode==='adaptive'?'Адаптивний':a.mode==='guided'?'Контрольований':'Самостійний';
+ $('approvalState').textContent=a.approval?'Так':'Не потрібне для плану';
+ $('taskPlan').innerHTML='';
+ const ol=document.createElement('ol');ol.style.paddingLeft='20px';
+ a.steps.forEach(step=>{const li=document.createElement('li');li.style.margin='7px 0';li.textContent=step;ol.append(li)});
+ $('taskPlan').append(ol);
+ $('toolChoices').innerHTML='';
+ a.chosen.forEach(t=>{const d=document.createElement('div');d.className='mini-row';const left=document.createElement('span');left.textContent=t.name+' — '+t.desc;const right=document.createElement('strong');right.textContent=t.risk.toUpperCase();right.style.color=t.risk==='low'?'var(--good)':'var(--warn)';d.append(left,right);$('toolChoices').append(d)});
+ const reasons=[];
+ reasons.push('Класифікація визначена локальними ключовими словами, а не мовною моделлю.');
+ reasons.push('Інструменти підібрані за збігами між запитом і тегами реєстру.');
+ if(a.approval)reasons.push('Підтвердження позначене як потрібне через режим автономності або потенційно зовнішню/важливу дію.');
+ else reasons.push('За поточними правилами запит не вимагає окремого підтвердження на етапі планування.');
+ reasons.push('Жоден інструмент фактично не запускався.');
+ $('decisionExplain').textContent=reasons.join(' ');
+ lastCoreAnalysis=a;
+ log('AI Core: проаналізовано завдання ('+a.type+')');
+}
+$('analyzeTask').addEventListener('click',()=>{
+ if(s.stopped){$('coreStatus').textContent='● BLOCKED BY GUARDIAN';$('coreGuardian').textContent='STOPPED';return}
+ const raw=$('taskInput').value.trim();
+ if(!raw){$('taskInput').focus();$('decisionExplain').textContent='Спочатку введи завдання.';return}
+ const a=analyzeCoreTask(raw);renderCoreAnalysis(a,raw);$('coreStatus').textContent='● ANALYSIS READY';
+});
+$('clearTask').addEventListener('click',()=>{
+ $('taskInput').value='';['taskType','taskComplexity','taskRisk','taskMode','approvalState'].forEach((id,i)=>$(id).textContent=['Очікує запит','—','—','—','—'][i]);
+ $('taskPlan').textContent='Після аналізу тут з’явиться попередній план.';
+ $('toolChoices').textContent='Інструменти будуть підібрані після аналізу.';
+ $('decisionExplain').textContent='Тут буде пояснення класифікації та вибору інструментів.';
+ $('coreStatus').textContent='● CORE READY';lastCoreAnalysis=null;
+});
+$('autonomyMode').addEventListener('change',()=>{
+ if(lastCoreAnalysis){const a=analyzeCoreTask($('taskInput').value);renderCoreAnalysis(a,$('taskInput').value)}
+ log('AI Core: змінено режим автономності');
+});
+
+
+// AI Gateway connection check: verifies only the user's backend /health endpoint.
+const gatewayUrlInput=$('gatewayUrl');
+const gatewayStatus=$('gatewayStatus');
+const gatewayDetail=$('gatewayDetail');
+if(gatewayUrlInput) gatewayUrlInput.value=s.backendUrl||'';
+function setGatewayState(label,detail,color){
+ gatewayStatus.textContent=label;
+ gatewayStatus.style.color=color||'var(--muted)';
+ gatewayDetail.textContent=detail;
+}
+function normalizeGatewayUrl(raw){
+ const u=new URL(raw);
+ if(!['http:','https:'].includes(u.protocol)) throw new Error('Дозволені лише адреси http:// або https://.');
+ if(u.username||u.password) throw new Error('Адреса не повинна містити логін або пароль.');
+ return u.origin+u.pathname.replace(/\/$/,'');
+}
+$('saveGateway').addEventListener('click',()=>{
+ try{
+  const raw=gatewayUrlInput.value.trim();
+  if(!raw){s.backendUrl='';save();setGatewayState('BACKEND НЕ НАЛАШТОВАНО','Адресу видалено. Сервер поки не підключений.');log('AI Gateway: адресу backend очищено');return}
+  s.backendUrl=normalizeGatewayUrl(raw);gatewayUrlInput.value=s.backendUrl;save();
+  setGatewayState('АДРЕСУ ЗБЕРЕЖЕНО','Адресу збережено локально. Це ще не означає, що сервер доступний.');
+  log('AI Gateway: адресу backend збережено');
+ }catch(err){setGatewayState('ПОМИЛКА АДРЕСИ',err.message,'var(--danger)')}
+});
+$('checkGateway').addEventListener('click',async()=>{
+ let base='';
+ try{
+  const raw=gatewayUrlInput.value.trim()||s.backendUrl||'';
+  if(!raw){setGatewayState('BACKEND НЕ НАЛАШТОВАНО','Спочатку введи адресу свого backend-сервера.');return}
+  base=normalizeGatewayUrl(raw);s.backendUrl=base;gatewayUrlInput.value=base;save();
+ }catch(err){setGatewayState('ПОМИЛКА АДРЕСИ',err.message,'var(--danger)');return}
+ const button=$('checkGateway');button.disabled=true;setGatewayState('ПЕРЕВІРКА…','Надсилаю GET-запит до '+base+'/health');
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch(base+'/health',{method:'GET',headers:{'Accept':'application/json'},cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+  if(!response.ok) throw new Error('Сервер відповів HTTP '+response.status+'.');
+  let data=null;try{data=await response.json()}catch(_){}
+  setGatewayState('BACKEND ДОСТУПНИЙ','Сервер відповів успішно на /health. Це підтверджує доступність backend, але не підключення мовної моделі.', 'var(--good)');
+  log('AI Gateway: backend відповів на /health');
+ }catch(err){
+  const detail=err.name==='AbortError'?'Час очікування минув.':(err instanceof TypeError?'Не вдалося отримати відповідь. Перевір адресу, сервер і CORS.':err.message);
+  setGatewayState('З’ЄДНАННЯ НЕ ПІДТВЕРДЖЕНО',detail,'var(--danger)');
+  log('AI Gateway: перевірка з’єднання не пройшла');
+ }finally{clearTimeout(timeout);button.disabled=false}
+});
+if(s.backendUrl){setGatewayState('АДРЕСУ ЗБЕРЕЖЕНО','Backend ще не перевірявся в цій сесії. Натисни «Перевірити з’єднання».')}
+
+refresh();renderMemory();if(!s.accepted)$('welcomeModal').classList.add('show');save();
+})();
+</script></body></html>
