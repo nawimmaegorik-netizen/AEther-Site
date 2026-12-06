@@ -1086,6 +1086,25 @@ select.field{
       <h2 data-i18n="settingsTitle">Налаштування</h2>
     </div>
   </div>
+  <div class="panel" id="localAiSettings" style="margin-bottom:13px">
+    <h3 class="section-title">AI Engine / Режим роботи</h3>
+    <div class="setting">
+      <div><strong>Режим AI</strong><div class="muted">Auto обирає локальний AI, якщо модель готова, інакше використовує Cloud.</div></div>
+      <select class="field" id="aiModeSetting" aria-label="Режим AI" style="max-width:175px">
+        <option value="auto">Auto</option>
+        <option value="local">Local AI</option>
+        <option value="cloud">Cloud AI</option>
+      </select>
+    </div>
+    <div class="mini-row"><span>Локальна модель</span><strong id="localAiStatus">Перевірка…</strong></div>
+    <div class="muted" id="localAiDetails" style="font-size:11px;margin:8px 0">Модель працює на телефоні. Потрібне одноразове завантаження приблизно 614 МБ.</div>
+    <progress id="localAiProgress" max="100" value="0" style="width:100%;height:8px;accent-color:var(--cyan)"></progress>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" id="localAiDownload" type="button">Завантажити модель</button>
+      <button class="btn primary" id="localAiLoad" type="button">Запустити Local AI</button>
+    </div>
+    <p class="copy" id="localAiPrivacy" style="margin-top:10px">Local AI обробляє повідомлення на телефоні. Для першого завантаження потрібен інтернет; після цього модель може працювати офлайн.</p>
+  </div>
   <div class="panel">
     <div class="setting">
       <div><strong>Зберігати історію чату</strong><div class="muted">Локально в цьому браузері</div></div>
@@ -1189,7 +1208,7 @@ select.field{
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='aether-002-state';
-const defaults={language:"auto",mascotColor:"#5eeaff",mascotGlow:true,mascotAccessory:"none",history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:'https://aether-backend-7wpb.onrender.com'};
+const defaults={language:"auto",aiMode:"auto",mascotColor:"#5eeaff",mascotGlow:true,mascotAccessory:"none",history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:'https://aether-backend-7wpb.onrender.com'};
 let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
 let start=Date.now(),timer=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Не вдалося зберегти локальні дані')}}
@@ -1277,14 +1296,86 @@ const insultWords=['тупий бот','дебіл','ідіот','нікчема
 function isTargetedInsult(t){const q=t.toLowerCase();return insultWords.some(w=>q.includes(w))&&(/\b(ти|тебе|тобі|твої|бот|aether|шi|ші)\b/i.test(q))}
 function isCriticism(t){const q=t.toLowerCase();return /(помилк|неправильн|не працю|погано виконав|не те зробив|не згод|неправда|перероби)/i.test(q)}
 function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.1.1\nЛокальне ядро: ONLINE\nМовна модель: НЕ ПІДКЛЮЧЕНА\nGuardian: '+(s.stopped?'STOPPED':'ACTIVE')+'\nRespect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.1.1 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 1.0 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
+function nativeLocalStatus(){
+ if(!window.AetherLocalAI)return null;
+ try{return JSON.parse(window.AetherLocalAI.getStatus())}catch(_){return null}
+}
+function refreshLocalAiPanel(){
+ const mode=$('aiModeSetting');if(mode)mode.value=s.aiMode||'auto';
+ const download=$('localAiDownload'),load=$('localAiLoad');
+ if(!window.AetherLocalAI){
+  if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.4.0 або новіший.';
+  if(download)download.disabled=true;if(load)load.disabled=true;
+  if(mode)mode.querySelector('option[value="local"]').disabled=true;
+  return;
+ }
+ if(mode)mode.querySelector('option[value="local"]').disabled=false;
+ const st=nativeLocalStatus();if(!st)return;
+ if($('localAiStatus'))$('localAiStatus').textContent=st.ready?'ГОТОВИЙ':st.downloading?'ЗАВАНТАЖЕННЯ '+st.progress+'%':st.installed?'МОДЕЛЬ ЗАВАНТАЖЕНО':st.status==='loading'?'ЗАПУСК…':st.error?'ПОМИЛКА':'НЕ ВСТАНОВЛЕНО';
+ if($('localAiDetails'))$('localAiDetails').textContent=st.error||('Qwen3 0.6B · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно 614 МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.');
+ if($('localAiProgress'))$('localAiProgress').value=st.progress||0;
+ if(download)download.disabled=!!st.downloading||!!st.installed||!st.deviceSupported;
+ if(load)load.disabled=!st.installed||!!st.ready||!!st.busy||!!st.downloading;
+}
+function requestLocalReply(text){
+ return new Promise((resolve,reject)=>{
+  const requestId='local-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  let reply='';
+  const handler=event=>{
+   const d=event.detail||{};if(d.requestId!==requestId)return;
+   if(d.type==='reply_chunk')reply+=d.message||'';
+   if(d.type==='reply_complete'){window.removeEventListener('aether-local-ai',handler);resolve(reply||'Не вдалося отримати текстову відповідь.')}
+   if(d.type==='error'){window.removeEventListener('aether-local-ai',handler);reject(new Error(d.message||'Помилка Local AI'))}
+  };
+  window.addEventListener('aether-local-ai',handler);
+  try{window.AetherLocalAI.sendMessage(text,requestId)}catch(error){window.removeEventListener('aether-local-ai',handler);reject(error)}
+ });
+}
+if(window.AetherLocalAI){
+ window.addEventListener('aether-local-ai',event=>{
+  const d=event.detail||{};
+  if(d.type==='reply_chunk'||d.type==='reply_complete'||d.type==='idle')return;
+  refreshLocalAiPanel();
+  if(d.type==='download_complete')log('Локальну модель завантажено. Тепер її можна запустити.');
+  if(d.type==='ready')log('Local AI готовий до роботи.');
+  if(d.type==='error'&&d.message)log('Local AI: '+d.message);
+ });
+}
+$('aiModeSetting').value=s.aiMode||'auto';
+$('aiModeSetting').addEventListener('change',()=>{
+ s.aiMode=$('aiModeSetting').value;currentChatId=null;save();refreshLocalAiPanel();
+ log('Режим AI змінено: '+s.aiMode.toUpperCase());
+});
+$('localAiDownload').addEventListener('click',()=>{
+ if(!window.AetherLocalAI)return;
+ if(!confirm('Завантажити локальну модель Qwen3 0.6B (приблизно 614 МБ) у пам’ять AETHER?'))return;
+ window.AetherLocalAI.downloadModel();refreshLocalAiPanel();
+});
+$('localAiLoad').addEventListener('click',()=>{
+ if(!window.AetherLocalAI)return;
+ window.AetherLocalAI.loadModel();refreshLocalAiPanel();
+});
+refreshLocalAiPanel();
 async function send(text){
  if(s.stopped||s.chatClosed||!accessToken)return;
  addMessage(text,'user');
  try{
-  const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId,language:s.language||'auto'})});
-  currentChatId=data.chatId;addMessage(data.reply,'bot');
-  if(data.usage)$('usageInfo').textContent='Залишилось сьогодні: '+data.usage.remaining+' / '+data.usage.limit;
-  await loadChats();
+  const mode=s.aiMode||'auto';
+  const localStatus=nativeLocalStatus();
+  const useLocal=mode==='local'?(!!localStatus?.ready):(mode==='auto'&&!!localStatus?.ready);
+  if(mode==='local'&&!window.AetherLocalAI)throw new Error('Local AI доступний лише в Android-застосунку AETHER.');
+  if(mode==='local'&&!localStatus?.ready)throw new Error('Спочатку завантаж і запусти Local AI у Налаштуваннях.');
+  if(useLocal){
+   const reply=await requestLocalReply(text);
+   addMessage(reply,'bot');
+   $('usageInfo').textContent='Local AI · працює на пристрої';
+  }else{
+   const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId,language:s.language||'auto'})});
+   currentChatId=data.chatId;addMessage(data.reply,'bot');
+   if(data.usage)$('usageInfo').textContent='Залишилось сьогодні: '+data.usage.remaining+' / '+data.usage.limit;
+  }
+  if(!useLocal)await loadChats();
  }catch(error){addMessage('Не вдалося отримати відповідь: '+error.message,'bot')}
  refresh();log('Нове повідомлення в чаті');
 }
