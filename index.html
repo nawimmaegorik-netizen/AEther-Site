@@ -1322,14 +1322,15 @@ function requestLocalReply(text){
  return new Promise((resolve,reject)=>{
   const requestId='local-'+Date.now()+'-'+Math.random().toString(36).slice(2);
   let reply='';
+  const timeout=setTimeout(()=>{window.removeEventListener('aether-local-ai',handler);reject(new Error('Local AI не відповів за 3 хвилини. Перевір стан моделі та спробуй ще раз.'))},180000);
   const handler=event=>{
    const d=event.detail||{};if(d.requestId!==requestId)return;
    if(d.type==='reply_chunk')reply+=d.message||'';
-   if(d.type==='reply_complete'){window.removeEventListener('aether-local-ai',handler);resolve(reply||'Не вдалося отримати текстову відповідь.')}
-   if(d.type==='error'){window.removeEventListener('aether-local-ai',handler);reject(new Error(d.message||'Помилка Local AI'))}
+   if(d.type==='reply_complete'){clearTimeout(timeout);window.removeEventListener('aether-local-ai',handler);resolve(reply||'Не вдалося отримати текстову відповідь.')}
+   if(d.type==='error'){clearTimeout(timeout);window.removeEventListener('aether-local-ai',handler);reject(new Error(d.message||'Помилка Local AI'))}
   };
   window.addEventListener('aether-local-ai',handler);
-  try{window.AetherLocalAI.sendMessage(text,requestId)}catch(error){window.removeEventListener('aether-local-ai',handler);reject(error)}
+  try{window.AetherLocalAI.sendMessage(text,requestId)}catch(error){clearTimeout(timeout);window.removeEventListener('aether-local-ai',handler);reject(error)}
  });
 }
 if(window.AetherLocalAI){
@@ -1344,7 +1345,7 @@ if(window.AetherLocalAI){
 }
 $('aiModeSetting').value=s.aiMode||'auto';
 $('aiModeSetting').addEventListener('change',()=>{
- s.aiMode=$('aiModeSetting').value;currentChatId=null;save();refreshLocalAiPanel();
+ s.aiMode=$('aiModeSetting').value;save();refreshLocalAiPanel();
  log('Режим AI змінено: '+s.aiMode.toUpperCase());
 });
 $('localAiDownload').addEventListener('click',()=>{
@@ -1363,9 +1364,10 @@ async function send(text){
  try{
   const mode=s.aiMode||'auto';
   const localStatus=nativeLocalStatus();
-  const useLocal=mode==='local'?(!!localStatus?.ready):(mode==='auto'&&!!localStatus?.ready);
+  const useLocal=mode==='local'?(!!localStatus?.ready&& !localStatus?.busy):(mode==='auto'&&!!localStatus?.ready&&!localStatus?.busy);
   if(mode==='local'&&!window.AetherLocalAI)throw new Error('Local AI доступний лише в Android-застосунку AETHER.');
   if(mode==='local'&&!localStatus?.ready)throw new Error('Спочатку завантаж і запусти Local AI у Налаштуваннях.');
+  if(mode==='local'&&localStatus?.busy)throw new Error('Local AI зараз обробляє інше повідомлення. Зачекай завершення.');
   if(useLocal){
    const reply=await requestLocalReply(text);
    addMessage(reply,'bot');
