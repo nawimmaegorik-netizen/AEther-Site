@@ -727,7 +727,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER CORE · FOUNDATION</div>
       <h3>Розумний стиль.<br>Чіткі межі.</h3>
-      <p>AEther 0.1.0 — фінальний дизайн локального прототипу: адаптивна манера спілкування, локальна пам'ять взаємодій, правила поваги та незалежна кнопка зупинки.</p>
+      <p>AEther 0.1.1 — фінальний дизайн локального прототипу: адаптивна манера спілкування, локальна пам'ять взаємодій, правила поваги та незалежна кнопка зупинки.</p>
       <div class="mascot-slot" aria-hidden="true">
         <div class="mascot-avatar calm" id="mascotAvatar">
           <div class="mascot-rings">
@@ -761,7 +761,7 @@ select.field{
       <div class="metric-label">SESSION TIME</div>
     </div>
     <div class="panel">
-      <div class="metric">0.0.8</div>
+      <div class="metric">0.1.1</div>
       <div class="metric-label">CORE VERSION</div>
     </div>
     <div class="panel">
@@ -791,7 +791,7 @@ select.field{
   <div class="panel chat-shell">
     <div class="chat-list" id="chatList" aria-label="Список чатів"></div>
     <div class="messages" id="messages">
-      <div class="message bot"><small>AEther</small>Привіт. Я AEther 0.1.0. Поки що це локальне демонстраційне ядро, а не підключена мовна модель. Можемо перевірити мій стиль спілкування або ввести /help.</div>
+      <div class="message bot"><small>AEther</small>Привіт. Я AEther 0.1.1. Поки що це локальне демонстраційне ядро, а не підключена мовна модель. Можемо перевірити мій стиль спілкування або ввести /help.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input id="chatInput" autocomplete="off" placeholder="Напиши повідомлення..." aria-label="Повідомлення">
@@ -1075,7 +1075,7 @@ select.field{
     <button class="btn" id="clearLog">Очистити</button>
   </div>
   <div class="panel" id="activityLog">
-    <div class="log-item"><strong>Запущено AEther 0.1.0</strong><br>Локальне ядро готове.</div>
+    <div class="log-item"><strong>Запущено AEther 0.1.1</strong><br>Локальне ядро готове.</div>
   </div>
 </section>
 
@@ -1100,7 +1100,7 @@ select.field{
       <input type="checkbox" id="profanitySetting" checked>
     </div>
     <div class="setting">
-      <div><strong>Версія</strong><span class="tag">0.0.8</span></div>
+      <div><strong>Версія</strong><span class="tag">0.1.1</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px">
       <button class="btn" id="exportData2">Експорт даних</button>
@@ -1116,7 +1116,7 @@ select.field{
 <section class="view" id="plans">
   <div class="page-head">
     <div>
-      <div class="eyebrow">ACCESS TIERS / 0.0.8</div>
+      <div class="eyebrow">ACCESS TIERS / 0.1.1</div>
       <h2>Плани доступу</h2>
     </div>
     <span class="tag">PREVIEW</span>
@@ -1151,13 +1151,13 @@ select.field{
     </article>
   </div>
   <div class="notice" style="margin-top:14px">
-    Важливо: у версії 0.0.8 ці ліміти лише показані в інтерфейсі. Реальний AI, підрахунок запитів, перемикання тарифів та оплата ще не підключені. Після досягнення ліміту система поки не блокує запити.
+    Важливо: У версії 0.1.1 серверна частина вже передбачає ліміти Free 65 та Premium 150 запитів на день. Вони запрацюють після розгортання backend і підключення AI-провайдера. Оплата поки не реалізована.
   </div>
 </section>
 
 </main>
 </div>
-<footer>AEther 0.1.0 • PERSONAL DIGITAL ECOSYSTEM • WEB PROTOTYPE</footer>
+<footer>AEther 0.1.1 • PERSONAL DIGITAL ECOSYSTEM • WEB PROTOTYPE</footer>
 </div>
 
 <div class="modal-backdrop" id="welcomeModal">
@@ -1276,7 +1276,7 @@ function renderMemory(){const box=$('memoryLog');box.innerHTML='';if(!s.incident
 const insultWords=['тупий бот','дебіл','ідіот','нікчема','кончений','заткнись','ти придурок','тупа машина'];
 function isTargetedInsult(t){const q=t.toLowerCase();return insultWords.some(w=>q.includes(w))&&(/\b(ти|тебе|тобі|твої|бот|aether|шi|ші)\b/i.test(q))}
 function isCriticism(t){const q=t.toLowerCase();return /(помилк|неправильн|не працю|погано виконав|не те зробив|не згод|неправда|перероби)/i.test(q)}
-function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.1.0\nЛокальне ядро: ONLINE\nМовна модель: НЕ ПІДКЛЮЧЕНА\nGuardian: '+(s.stopped?'STOPPED':'ACTIVE')+'\nRespect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.1.0 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 1.0 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
+function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.1.1\nЛокальне ядро: ONLINE\nМовна модель: НЕ ПІДКЛЮЧЕНА\nGuardian: '+(s.stopped?'STOPPED':'ACTIVE')+'\nRespect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.1.1 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 1.0 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
 async function send(text){
  if(s.stopped||s.chatClosed||!accessToken)return;
  addMessage(text,'user');
@@ -1402,7 +1402,7 @@ async function selectChat(id){
 function exportData(){const blob=new Blob([JSON.stringify({version:'0.1.1',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.1.1-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
-$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AEther 0.1.0?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AEther 0.1.1?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
 if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
 $('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
 
