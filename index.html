@@ -1163,6 +1163,78 @@ const defaults={history:[],incidents:[],warnings:0,chatClosed:false,stopped:fals
 let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
 let start=Date.now(),timer=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Не вдалося зберегти локальні дані')}}
+
+let accessToken=sessionStorage.getItem('aether_access_token')||'',currentUser=null,currentChatId=null;
+const backendBase=()=>String(s.backendUrl||'https://aether-backend-7wpb.onrender.com').replace(/\/+$/,'');
+async function api(path,options={}){
+ const headers={...(options.headers||{})};
+ if(accessToken)headers.Authorization='Bearer '+accessToken;
+ if(options.body&&!headers['Content-Type'])headers['Content-Type']='application/json';
+ const response=await fetch(backendBase()+path,{...options,headers,cache:'no-store'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+ return data;
+}
+function authMessage(message){$('authMessage').textContent=message||''}
+function authMode(mode){
+ const forms={login:'authLoginForm',register:'authRegisterForm',admin:'authAdminForm'};
+ Object.keys(forms).forEach(key=>$(forms[key]).hidden=key!==mode);
+ document.querySelectorAll('[data-auth-mode]').forEach(button=>button.classList.toggle('active',button.dataset.authMode===mode));
+ authMessage('');
+}
+document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>authMode(button.dataset.authMode)));
+const inviteFromUrl=new URLSearchParams(location.search).get('invite');
+if(inviteFromUrl)$('registerInvite').value=inviteFromUrl;
+async function activateAccount(user){
+ currentUser=user;
+ $('authGate').style.display='none';
+ $('aetherApp').style.display='block';
+ document.querySelectorAll('[data-role="admin"]').forEach(el=>el.style.display=user.role==='admin'?'':'none');
+ $('accountLabel').textContent=user.email||'ACCOUNT';
+ $('accountEmail').textContent=user.email||'—';
+ $('accountPlan').textContent=(user.plan||'free').toUpperCase();
+ show('chat');
+ await loadChats();
+ await loadUsage();
+ if(user.role==='admin'){await friendLoadInvites();await loadAdminUsers();await loadAiControl()}
+}
+async function finishLogin(data){
+ accessToken=data.accessToken;
+ sessionStorage.setItem('aether_access_token',accessToken);
+ await activateAccount(data.user);
+}
+$('authLoginForm').addEventListener('submit',async event=>{
+ event.preventDefault();authMessage('Виконується вхід…');
+ try{const data=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('loginEmail').value,password:$('loginPassword').value})});await finishLogin(data)}
+ catch(error){authMessage(error.message)}
+});
+$('authRegisterForm').addEventListener('submit',async event=>{
+ event.preventDefault();authMessage('Створюється акаунт…');
+ try{const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});await finishLogin(data)}
+ catch(error){authMessage(error.message)}
+});
+$('authAdminForm').addEventListener('submit',async event=>{
+ event.preventDefault();authMessage('Створюється єдиний адміністратор…');
+ try{
+  const response=await fetch(backendBase()+'/api/auth/bootstrap-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Token':$('bootstrapToken').value.trim()},body:JSON.stringify({email:$('bootstrapEmail').value,password:$('bootstrapPassword').value})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+  $('bootstrapToken').value='';
+  await finishLogin(data);
+ }catch(error){authMessage(error.message)}
+});
+$('logoutButton').addEventListener('click',()=>{
+ sessionStorage.removeItem('aether_access_token');accessToken='';currentUser=null;currentChatId=null;
+ $('aetherApp').style.display='none';$('authGate').style.display='flex';authMode('login');authMessage('Вихід виконано.');
+});
+async function initAuth(){
+ if(accessToken){
+  try{const data=await api('/api/me');await activateAccount(data.user);return}
+  catch{sessionStorage.removeItem('aether_access_token');accessToken=''}
+ }
+ $('aetherApp').style.display='none';$('authGate').style.display='flex';authMode(inviteFromUrl?'register':'login');
+}
+
 function log(msg){const el=document.createElement('div');el.className='log-item';const strong=document.createElement('strong');strong.textContent=msg;el.append(strong,document.createElement('br'),document.createTextNode(new Date().toLocaleTimeString('uk-UA')));$('activityLog').prepend(el)}
 function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));log('Відкрито розділ: '+name)}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
