@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AEther 0.0.8 — Personal Digital Ecosystem</title>
+<title>AEther 0.0.9 — Personal Digital Ecosystem</title>
 <style>
 :root{
   --bg:#020617;
@@ -1098,14 +1098,14 @@ select.field{
   <div class="panel">
     <h3 class="section-title">Підключення сервера</h3>
     <p class="copy">Керування запрошеннями працює через захищений Backend. Адреса сервера береться з налаштувань, а адміністративний токен використовується лише в поточній вкладці й не зберігається.</p>
-    <label class="copy" for="friendAdminToken">Адміністративний токен</label>
+    <label class="copy" for="friendAdminToken">Адміністративний токен (Render → Environment → ADMIN_TOKEN)</label>
     <input class="field" id="friendAdminToken" type="password" autocomplete="off" placeholder="Введи токен адміністратора" style="margin-top:7px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn" id="friendLoad">Перевірити та завантажити запрошення</button>
       <button class="btn" id="friendClearToken">Очистити токен</button>
     </div>
     <div class="mini-row"><span>Стан системи запрошень</span><strong id="friendApiStatus">BACKEND НЕ ПЕРЕВІРЕНО</strong></div>
-    <p class="copy" id="friendApiMessage">Спочатку налаштуй адресу Backend у розділі AI Core / Gateway.</p>
+    <p class="copy" id="friendApiMessage">Адреса Backend уже задана в AI Core. Для керування запрошеннями введи ADMIN_TOKEN із Render → Backend → Environment.</p>
   </div>
   <div class="grid" style="margin-top:13px">
     <div class="panel">
@@ -1211,7 +1211,7 @@ select.field{
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='aether-002-state';
-const defaults={history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:''};
+const defaults={history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:'https://aether-backend-7wpb.onrender.com'};
 let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
 let start=Date.now(),timer=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Не вдалося зберегти локальні дані')}}
