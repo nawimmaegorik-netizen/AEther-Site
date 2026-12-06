@@ -771,7 +771,7 @@ select.field{
       <div class="eyebrow">INTERFACE / 004</div>
       <h2>Чат AEther</h2>
     </div>
-    <span class="muted" style="font-size:10px">LOCAL DEMO CORE</span>
+    <span class="muted" id="usageInfo">Підключення до AI…</span>
   </div>
   <div class="panel chat-shell">
     <div class="messages" id="messages">
@@ -788,8 +788,8 @@ select.field{
   </div>
   <div class="stopbar" style="margin-top:9px">
     <button class="btn" id="newChat">Новий чат</button>
-    <button class="btn danger" id="chatStop">STOP</button>
-    <span class="muted" style="font-size:10px">STOP призупиняє відповіді цього прототипу.</span>
+    <button class="btn danger" id="chatStop" style="display:none">STOP</button>
+    
   </div>
 </section>
 
@@ -903,6 +903,7 @@ select.field{
 </section>
 
 <section class="view" id="personality">
+  <div class="panel" style="margin-bottom:13px"><h3 class="section-title">Мій акаунт</h3><div class="mini-row"><span>Користувач</span><strong id="accountEmail">—</strong></div><div class="mini-row"><span>Тип доступу</span><strong id="accountPlan">Free</strong></div></div>
   <div class="page-head">
     <div>
       <div class="eyebrow">PERSONA ENGINE / 003</div>
@@ -1078,52 +1079,7 @@ select.field{
   <div class="notice" style="margin-top:12px">Усі дані цього прототипу зберігаються локально в сховищі браузера на цьому пристрої. Не вводь сюди паролі, приватні ключі або конфіденційні повідомлення.</div>
 </section>
 
-<section class="view" id="friends">
-  <div class="page-head">
-    <div>
-      <div class="eyebrow">INVITATION SYSTEM / 006</div>
-      <h2>Доступ друзів</h2>
-    </div>
-    <span class="tag">FOUNDATION</span>
-  </div>
-  <div class="panel">
-    <h3 class="section-title">Підключення сервера</h3>
-    <p class="copy">Керування запрошеннями працює через захищений Backend. Адреса сервера береться з налаштувань, а адміністративний токен використовується лише в поточній вкладці й не зберігається.</p>
-    <label class="copy" for="friendAdminToken">Адміністративний токен (Render → Environment → ADMIN_TOKEN)</label>
-    <input class="field" id="friendAdminToken" type="password" autocomplete="off" placeholder="Введи токен адміністратора" style="margin-top:7px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn" id="friendLoad">Перевірити та завантажити запрошення</button>
-      <button class="btn" id="friendClearToken">Очистити токен</button>
-    </div>
-    <div class="mini-row"><span>Стан системи запрошень</span><strong id="friendApiStatus">BACKEND НЕ ПЕРЕВІРЕНО</strong></div>
-    <p class="copy" id="friendApiMessage">Адреса Backend уже задана в AI Core. Для керування запрошеннями введи ADMIN_TOKEN із Render → Backend → Environment.</p>
-  </div>
-  <div class="grid" style="margin-top:13px">
-    <div class="panel">
-      <h3 class="section-title">Створити запрошення</h3>
-      <label class="copy" for="friendInviteHours">Термін дії (години)</label>
-      <input class="field" id="friendInviteHours" type="number" min="1" max="168" value="24" style="margin-top:7px">
-      <button class="btn primary" id="friendCreate" style="margin-top:10px">Створити одноразове посилання</button>
-      <div id="friendNewInvite" class="copy" style="margin-top:12px;overflow-wrap:anywhere">Посилання з'явиться тут після успішного створення.</div>
-    </div>
-    <div class="panel">
-      <h3 class="section-title">Правила запрошень</h3>
-      <div class="mini-row"><span>Використання</span><span class="tag">ОДИН РАЗ</span></div>
-      <div class="mini-row"><span>Стандартний термін</span><strong>24 години</strong></div>
-      <div class="mini-row"><span>Максимальний термін</span><strong>168 годин</strong></div>
-      <div class="mini-row"><span>Відкриття посилання</span><strong>Не витрачає запрошення</strong></div>
-      <div class="mini-row"><span>Повторне використання</span><strong>Заборонено</strong></div>
-    </div>
-  </div>
-  <div class="panel" style="margin-top:13px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <h3 class="section-title" style="margin:0">Список запрошень</h3>
-      <button class="btn" id="friendRefresh">Оновити список</button>
-    </div>
-    <div id="friendInviteList" class="copy" style="margin-top:12px">Поки що список не завантажено.</div>
-  </div>
-  <div class="notice" style="margin-top:13px">Важливо: це фундамент системи запрошень. Після розгортання Backend можна створювати, переглядати та відкликати запрошення. Повне підключення авторизації до чатів, пам'яті та окремих даних кожного акаунта є наступним етапом — ця локальна демоверсія поки не забезпечує ізоляцію акаунтів.</div>
-</section>
+<section class="view" id="friends"><div class="page-head"><div><div class="eyebrow">OWNER CONSOLE / PRIVATE</div><h2>Адмін-панель</h2></div><span class="tag">OWNER ONLY</span></div><div class="panel"><h3 class="section-title">Стан AI Core</h3><div class="mini-row"><span>Глобальний стан AI</span><strong id="aiControlState">Завантаження…</strong></div><button class="btn danger" id="aiPauseButton" type="button">Завантаження…</button><p class="copy">Зупиняє або відновлює нові AI-запити для всіх користувачів. Сайт, акаунти та інші розділи залишаються доступними.</p></div><div class="panel" style="margin-top:13px"><h3 class="section-title">Користувачі та тарифи</h3><button class="btn" id="adminLoadUsers" type="button">Оновити користувачів</button><div id="adminUsers" class="copy" style="margin-top:12px">Список ще не завантажено.</div></div><div class="panel" style="margin-top:13px"><h3 class="section-title">Запрошення</h3><div class="mini-row"><span>Термін дії</span><input class="field" id="friendInviteHours" type="number" min="1" max="168" value="24" style="max-width:100px"></div><button class="btn primary" id="friendCreate" style="margin-top:10px">Створити одноразове запрошення</button><div id="friendNewInvite" class="copy" style="margin-top:12px;overflow-wrap:anywhere">Посилання з'явиться тут.</div><div class="mini-row"><span>Стан запрошень</span><strong id="friendApiStatus">Не перевірено</strong></div><p class="copy" id="friendApiMessage">Запрошення доступні лише адміністратору.</p><button class="btn" id="friendLoad" type="button">Завантажити список</button><button class="btn" id="friendRefresh" type="button">Оновити</button><div id="friendInviteList" class="copy" style="margin-top:12px">Список ще не завантажено.</div></div></section>
 
 
 <section class="view" id="plans">
