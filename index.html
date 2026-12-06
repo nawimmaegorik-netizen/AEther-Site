@@ -1256,75 +1256,94 @@ $('clearMemory').onclick=()=>{if(!confirm('Очистити локальну п�
 function accept(){if(!$('termsCheck').checked||!$('privacyCheck').checked)return;s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();refresh();log('Підтверджено ознайомлення з умовами')}$('acceptTerms').onclick=accept;
 function welcomeCheck(){$('welcomeAccept').disabled=!$('welcomeTerms').checked||!$('welcomePrivacy').checked}$('welcomeTerms').onchange=welcomeCheck;$('welcomePrivacy').onchange=welcomeCheck;$('welcomeAccept').onclick=()=>{s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();$('welcomeModal').classList.remove('show');refresh();log('Підтверджено ознайомлення з умовами')};$('welcomeRead').onclick=()=>{ $('welcomeModal').classList.remove('show');show('terms')};
 
-// AEther 0.0.6 — Friends Access API client (admin token is memory-only).
-let friendInvitesCache = [];
-function friendBackendUrl(){
-  const raw = (s.backendUrl || $('gatewayUrl')?.value || '').trim();
-  return raw.replace(/\/+$/,'');
+// Owner-only administration. Server verifies the admin role for every endpoint.
+let friendInvitesCache=[];
+function friendStatus(message,ok=false){
+ $('friendApiStatus').textContent=ok?'ПІДКЛЮЧЕНО':'ПОТРІБНА ПЕРЕВІРКА';
+ $('friendApiStatus').style.color=ok?'var(--good)':'var(--warn)';
+ $('friendApiMessage').textContent=message;
 }
-function friendAdminHeaders(){
-  const token = $('friendAdminToken').value.trim();
-  if(!token) throw new Error('Введи адміністративний токен.');
-  return {'Content-Type':'application/json','X-Admin-Token':token};
-}
-function friendStatus(message, ok=false){
-  $('friendApiStatus').textContent = ok ? 'ПІДКЛЮЧЕНО' : 'ПОТРІБНА ПЕРЕВІРКА';
-  $('friendApiStatus').style.color = ok ? 'var(--good)' : 'var(--warn)';
-  $('friendApiMessage').textContent = message;
-}
-async function friendRequest(path, options={}){
-  const base = friendBackendUrl();
-  if(!base) throw new Error('Спочатку збережи адресу Backend у налаштуваннях AI Gateway.');
-  const response = await fetch(base + path, { ...options, headers: {...(options.headers||{})} });
-  const data = await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.error || ('HTTP '+response.status));
-  return data;
-}
+async function friendRequest(path,options={}){return api(path,options)}
 async function friendLoadInvites(){
-  try{
-    const data = await friendRequest('/api/admin/invites',{headers:friendAdminHeaders()});
-    friendInvitesCache = Array.isArray(data.invites) ? data.invites : [];
-    friendStatus('Backend відповідає. Завантажено запрошень: '+friendInvitesCache.length,true);
-    friendRenderInvites();
-    log('Список запрошень завантажено');
-  }catch(e){ friendStatus(e.message,false); }
+ try{const data=await friendRequest('/api/admin/invites');friendInvitesCache=Array.isArray(data.invites)?data.invites:[];friendStatus('Завантажено запрошень: '+friendInvitesCache.length,true);friendRenderInvites()}
+ catch(error){friendStatus(error.message)}
 }
 function friendRenderInvites(){
-  const box=$('friendInviteList'); box.innerHTML='';
-  if(!friendInvitesCache.length){box.textContent='Активних або використаних запрошень не знайдено.';return;}
-  friendInvitesCache.forEach(inv=>{
-    const row=document.createElement('div'); row.className='mini-row';
-    const info=document.createElement('div');
-    const strong=document.createElement('strong'); strong.textContent=inv.status+' · '+new Date(inv.createdAt).toLocaleString();
-    const sub=document.createElement('div'); sub.className='copy'; sub.textContent='Діє до: '+new Date(inv.expiresAt).toLocaleString()+' · Використано: '+(inv.usedAt?new Date(inv.usedAt).toLocaleString():'ні');
-    info.append(strong,sub); row.append(info);
-    if(inv.status==='active'){
-      const btn=document.createElement('button'); btn.className='btn danger'; btn.textContent='Відкликати';
-      btn.onclick=async()=>{try{await friendRequest('/api/admin/invites/'+encodeURIComponent(inv.id),{method:'DELETE',headers:friendAdminHeaders()});await friendLoadInvites()}catch(e){friendStatus(e.message,false)}};
-      row.append(btn);
-    }
-    box.append(row);
-  });
+ const box=$('friendInviteList');box.innerHTML='';
+ if(!friendInvitesCache.length){box.textContent='Запрошень поки немає.';return}
+ friendInvitesCache.forEach(inv=>{
+  const row=document.createElement('div');row.className='admin-user';
+  const info=document.createElement('span');info.textContent=inv.status+' · '+new Date(inv.createdAt).toLocaleString()+' · до '+new Date(inv.expiresAt).toLocaleString();row.append(info);
+  if(inv.status==='active'){const button=document.createElement('button');button.className='btn danger';button.textContent='Відкликати';button.onclick=async()=>{try{await friendRequest('/api/admin/invites/'+encodeURIComponent(inv.id),{method:'DELETE'});await friendLoadInvites()}catch(error){friendStatus(error.message)}};row.append(button)}
+  box.append(row);
+ });
 }
 $('friendLoad').onclick=friendLoadInvites;
 $('friendRefresh').onclick=friendLoadInvites;
-$('friendClearToken').onclick=()=>{$('friendAdminToken').value='';friendStatus('Адміністративний токен очищено з цієї вкладки.',false)};
 $('friendCreate').onclick=async()=>{
-  try{
-    const hours=Number($('friendInviteHours').value||24);
-    if(!Number.isInteger(hours)||hours<1||hours>168) throw new Error('Термін має бути від 1 до 168 годин.');
-    const data=await friendRequest('/api/admin/invites',{method:'POST',headers:friendAdminHeaders(),body:JSON.stringify({expiresInHours:hours})});
-    const box=$('friendNewInvite'); box.innerHTML='';
-    const p=document.createElement('p'); p.textContent='Одноразове посилання (скопіюй і надішли другу):'; box.append(p);
-    const a=document.createElement('a'); a.href=data.inviteUrl; a.textContent=data.inviteUrl; a.target='_blank'; a.rel='noopener'; box.append(a);
-    const copy=document.createElement('button'); copy.className='btn'; copy.textContent='Скопіювати';
-    copy.onclick=async()=>{try{await navigator.clipboard.writeText(data.inviteUrl);copy.textContent='Скопійовано'}catch(e){copy.textContent='Скопіюй посилання вручну'}};
-    box.append(document.createElement('br'),copy);
-    friendStatus('Запрошення створено. Воно буде використане лише після успішної реєстрації.',true);
-    await friendLoadInvites();
-  }catch(e){friendStatus(e.message,false)}
+ try{
+  const hours=Number($('friendInviteHours').value||24);
+  if(!Number.isInteger(hours)||hours<1||hours>168)throw new Error('Термін має бути від 1 до 168 годин.');
+  const data=await friendRequest('/api/admin/invites',{method:'POST',body:JSON.stringify({expiresInHours:hours})});
+  const box=$('friendNewInvite');box.innerHTML='';
+  const link=document.createElement('a');link.href=data.inviteUrl;link.textContent=data.inviteUrl;link.target='_blank';link.rel='noopener';box.append(link);
+  const copy=document.createElement('button');copy.className='btn';copy.textContent='Скопіювати';
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(data.inviteUrl);copy.textContent='Скопійовано'}catch{copy.textContent='Скопіюй вручну'}};
+  box.append(document.createElement('br'),copy);friendStatus('Запрошення створено.',true);await friendLoadInvites();
+ }catch(error){friendStatus(error.message)}
 };
-
+async function loadAdminUsers(){
+ try{
+  const data=await api('/api/admin/users');const box=$('adminUsers');box.innerHTML='';
+  (data.users||[]).forEach(user=>{
+   const row=document.createElement('div');row.className='admin-user';
+   const label=document.createElement('span');label.textContent=user.email+' · '+(user.role==='admin'?'ADMIN':'USER');
+   const select=document.createElement('select');select.className='field';
+   select.innerHTML='<option value="free">Free</option><option value="premium">Premium</option>';select.value=user.plan||'free';
+   const button=document.createElement('button');button.className='btn';button.textContent='Зберегти';
+   button.onclick=async()=>{try{await api('/api/admin/users/'+encodeURIComponent(user.id)+'/plan',{method:'POST',body:JSON.stringify({plan:select.value})});button.textContent='Збережено'}catch(error){alert(error.message)}};
+   row.append(label,select,button);box.append(row);
+  });
+  if(!data.users?.length)box.textContent='Користувачів поки немає.';
+ }catch(error){$('adminUsers').textContent=error.message}
+}
+$('adminLoadUsers').onclick=loadAdminUsers;
+async function loadAiControl(){
+ try{
+  const data=await api('/api/admin/ai-control');
+  $('aiControlState').textContent=data.enabled?'AI АКТИВНИЙ':'AI ЗУПИНЕНО';
+  $('aiPauseButton').textContent=data.enabled?'Зупинити AI для всіх':'Відновити AI для всіх';
+  $('aiPauseButton').className='btn '+(data.enabled?'danger':'primary');
+ }catch(error){$('aiControlState').textContent=error.message}
+}
+$('aiPauseButton').onclick=async()=>{
+ try{
+  const enabled=$('aiControlState').textContent!=='AI ЗУПИНЕНО';
+  if(!confirm(enabled?'Зупинити нові AI-відповіді для всіх користувачів?':'Відновити AI для всіх користувачів?'))return;
+  await api('/api/admin/ai-control',{method:'POST',body:JSON.stringify({enabled:!enabled})});await loadAiControl();
+ }catch(error){$('aiControlState').textContent=error.message}
+};
+async function loadUsage(){
+ try{const data=await api('/api/ai/usage');$('usageInfo').textContent='Залишилось сьогодні: '+data.remaining+' / '+data.limit}
+ catch(error){$('usageInfo').textContent=error.message}
+}
+async function loadChats(){
+ try{
+  const data=await api('/api/ai/chats');const box=$('chatList');box.innerHTML='';
+  (data.chats||[]).forEach(chat=>{
+   const button=document.createElement('button');button.className='btn'+(chat.id===currentChatId?' active':'');
+   button.textContent=chat.title||'Новий чат';button.title=button.textContent;button.onclick=()=>selectChat(chat.id);box.append(button);
+  });
+  if(!data.chats?.length)box.textContent='Твої чати з’являться тут.';
+ }catch(error){$('chatList').textContent=error.message}
+}
+async function selectChat(id){
+ try{
+  const data=await api('/api/ai/chats/'+encodeURIComponent(id));currentChatId=id;$('messages').innerHTML='';
+  (data.messages||[]).forEach(message=>addMessage(message.content,message.role==='user'?'user':'bot'));
+  await loadChats();
+ }catch(error){addMessage(error.message,'bot')}
+}
 function exportData(){const blob=new Blob([JSON.stringify({version:'0.0.8',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.0.8-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
