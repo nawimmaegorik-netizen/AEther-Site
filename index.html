@@ -696,7 +696,7 @@ select.field{
 </style>
 </head>
 <body>
-<div id="authGate"><div class="auth-card"><div class="eyebrow">SECURE ACCESS / AEther</div><h1>AEther</h1><p class="copy">Особистий простір AI. Вхід доступний власнику та користувачам із запрошенням.</p><div class="auth-tabs"><button class="btn active" type="button" data-auth-mode="login">Увійти</button><button class="btn" type="button" data-auth-mode="register">Реєстрація</button><button class="btn" type="button" data-auth-mode="admin">Перший адміністратор</button></div><form class="auth-form" id="authLoginForm"><label>Email<input class="field" id="loginEmail" type="email" autocomplete="username" required></label><label>Пароль<input class="field" id="loginPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Увійти в AEther</button></form><form class="auth-form" id="authRegisterForm" hidden><label>Код запрошення<input class="field" id="registerInvite" autocomplete="off" required></label><label>Email<input class="field" id="registerEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="registerPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити акаунт</button></form><form class="auth-form" id="authAdminForm" hidden><p class="copy">Одноразове створення єдиного адміністратора. ADMIN_TOKEN використовується лише для початкового налаштування.</p><label>ADMIN_TOKEN із Render<input class="field" id="bootstrapToken" type="password" autocomplete="off" required></label><label>Твій email<input class="field" id="bootstrapEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="bootstrapPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити мій адмін-акаунт</button></form><div id="authMessage" role="status"></div></div></div><div class="app" id="aetherApp" style="display:none">
+<div id="authGate"><div class="auth-card"><div class="eyebrow">SECURE ACCESS / AEther</div><h1>AEther</h1><p class="copy">Особистий простір AI. Вхід доступний власнику та користувачам із запрошенням.</p><div class="auth-tabs"><button class="btn active" type="button" data-auth-mode="login">Увійти</button><button class="btn" type="button" data-auth-mode="register">Реєстрація</button><button class="btn" type="button" data-auth-mode="admin">Перший адміністратор</button></div><form class="auth-form" id="authLoginForm"><label>Email<input class="field" id="loginEmail" type="email" autocomplete="username" required></label><label>Пароль<input class="field" id="loginPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Увійти в AEther</button><button class="btn" id="forgotPasswordButton" type="button">Забув пароль?</button></form><form class="auth-form" id="authRegisterForm" hidden><label>Код запрошення<input class="field" id="registerInvite" autocomplete="off" required></label><label>Email<input class="field" id="registerEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="registerPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити акаунт</button><button class="btn" id="resendVerificationButton" type="button" hidden>Надіслати лист підтвердження ще раз</button></form><form class="auth-form" id="authAdminForm" hidden><p class="copy">Одноразове створення єдиного адміністратора. ADMIN_TOKEN використовується лише для початкового налаштування.</p><label>ADMIN_TOKEN із Render<input class="field" id="bootstrapToken" type="password" autocomplete="off" required></label><label>Твій email<input class="field" id="bootstrapEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="bootstrapPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити мій адмін-акаунт</button></form><form class="auth-form" id="resetPasswordForm" hidden><p class="copy">Посилання для скидання пароля діє 30 хвилин. Створи новий пароль.</p><label>Новий пароль (12–200 символів)<input class="field" id="resetPasswordInput" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><label>Повтори пароль<input class="field" id="resetPasswordConfirm" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Зберегти новий пароль</button></form><div id="authMessage" role="status"></div></div></div><div class="app" id="aetherApp" style="display:none">
 <header>
   <div class="brand">
     <div class="logo-wrap">
@@ -1207,13 +1207,13 @@ async function api(path,options={}){
 }
 function authMessage(message){$('authMessage').textContent=message||''}
 function authMode(mode){
- const forms={login:'authLoginForm',register:'authRegisterForm',admin:'authAdminForm'};
+ const forms={login:'authLoginForm',register:'authRegisterForm',admin:'authAdminForm',reset:'resetPasswordForm'};
  Object.keys(forms).forEach(key=>$(forms[key]).hidden=key!==mode);
  document.querySelectorAll('[data-auth-mode]').forEach(button=>button.classList.toggle('active',button.dataset.authMode===mode));
  authMessage('');
 }
 document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>authMode(button.dataset.authMode)));
-const inviteFromUrl=new URLSearchParams(location.search).get('invite');
+const authParams=new URLSearchParams(location.search);\nconst inviteFromUrl=authParams.get('invite');\nconst verifyEmailToken=authParams.get('verifyEmail');\nconst resetPasswordToken=authParams.get('resetPassword');
 if(inviteFromUrl)$('registerInvite').value=inviteFromUrl;
 async function activateAccount(user){
  currentUser=user;
@@ -1240,8 +1240,32 @@ $('authLoginForm').addEventListener('submit',async event=>{
 });
 $('authRegisterForm').addEventListener('submit',async event=>{
  event.preventDefault();authMessage('Створюється акаунт…');
- try{const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});await finishLogin(data)}
+ try{
+  const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});
+  if(data.verificationRequired){$('resendVerificationButton').hidden=false;authMessage(data.message||'Перевір пошту та підтверди адресу перед входом.');return}
+  await finishLogin(data);
+ }catch(error){authMessage(error.message)}
+});
+$('forgotPasswordButton').addEventListener('click',async()=>{
+ const email=$('loginEmail').value.trim();
+ if(!email){authMessage('Спочатку введи свою email-адресу у поле вище.');$('loginEmail').focus();return}
+ authMessage('Надсилаю запит…');
+ try{const data=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})});authMessage(data.message||'Якщо акаунт існує, лист надійде на пошту.')}
  catch(error){authMessage(error.message)}
+});
+$('resendVerificationButton').addEventListener('click',async()=>{
+ const email=$('registerEmail').value.trim();if(!email){authMessage('Введи email, на який створювався акаунт.');return}
+ try{const data=await api('/api/auth/resend-verification',{method:'POST',body:JSON.stringify({email})});authMessage(data.message||'Якщо потрібне підтвердження, лист буде надіслано.')}
+ catch(error){authMessage(error.message)}
+});
+$('resetPasswordForm').addEventListener('submit',async event=>{
+ event.preventDefault();const password=$('resetPasswordInput').value;
+ if(password!==$('resetPasswordConfirm').value){authMessage('Паролі не збігаються.');return}
+ if(password.length<12){authMessage('Пароль має містити щонайменше 12 символів.');return}
+ try{
+  const data=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:resetPasswordToken,password})});
+  history.replaceState({},'',location.pathname);authMode('login');authMessage(data.message||'Пароль оновлено. Тепер увійди.');
+ }catch(error){authMessage(error.message)}
 });
 $('authAdminForm').addEventListener('submit',async event=>{
  event.preventDefault();authMessage('Створюється єдиний адміністратор…');
@@ -1526,7 +1550,7 @@ $('checkGateway').addEventListener('click',async()=>{
 });
 if(s.backendUrl){setGatewayState('АДРЕСУ ЗБЕРЕЖЕНО','Backend ще не перевірявся в цій сесії. Натисни «Перевірити з’єднання».')}
 
-refresh();renderMemory();if(!s.accepted)$('welcomeModal').classList.add('show');save();initAuth();
+refresh();renderMemory();if(!s.accepted)$('welcomeModal').classList.add('show');save();\nif(verifyEmailToken){authMode('login');authMessage('Перевіряю адресу електронної пошти…');api('/api/auth/verify-email',{method:'POST',body:JSON.stringify({token:verifyEmailToken})}).then(async data=>{history.replaceState({},'',location.pathname);await finishLogin(data)}).catch(error=>{history.replaceState({},'',location.pathname);authMessage(error.message)})}\nelse if(resetPasswordToken){authMode('reset');authMessage('Введи новий пароль для свого акаунта.')}\nelse initAuth();
 })();
 </script>
 </body>
