@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AEther 0.1.0 — Personal Digital Ecosystem</title>
+<title>AEther 0.1.1 — Personal Digital Ecosystem</title>
 <style>
 :root{
   --bg:#020617;
@@ -678,6 +678,21 @@ select.field{
 .auth-card h1{margin:0 0 6px;letter-spacing:4px}.auth-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.auth-tabs .active{border-color:var(--cyan);box-shadow:var(--glow)}
 .auth-form{display:grid;gap:10px}.auth-form[hidden]{display:none}.auth-form label{font-size:12px;color:var(--muted)}.auth-form input{width:100%;margin-top:5px}#authMessage{min-height:20px;margin-top:12px;color:var(--warn);font-size:12px;overflow-wrap:anywhere}
 .chat-list{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}.chat-list button{white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}.chat-list button.active{border-color:var(--cyan);color:var(--cyan)}#usageInfo{font-size:11px;color:var(--muted)}.admin-user{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+/* User-controlled AEther mascot appearance */
+.mascot-avatar{--mascot-color:var(--cyan)}
+.mascot-avatar .mascot-ring.r1{border-color:color-mix(in srgb,var(--mascot-color),transparent 58%);box-shadow:0 0 10px color-mix(in srgb,var(--mascot-color),transparent 78%)}
+.mascot-avatar .mascot-head{border-color:color-mix(in srgb,var(--mascot-color),transparent 25%);box-shadow:0 0 20px color-mix(in srgb,var(--mascot-color),transparent 55%),inset 0 1px 0 rgba(255,255,255,.18)}
+.mascot-avatar .mascot-antenna::after,.mascot-avatar .mascot-eye,.mascot-avatar .mascot-core{background:radial-gradient(circle at 35% 35%,#fff,var(--mascot-color) 52%,rgba(40,140,200,.9))}
+.mascot-avatar .mascot-eye,.mascot-avatar .mascot-core{box-shadow:0 0 12px color-mix(in srgb,var(--mascot-color),transparent 15%)}
+.mascot-avatar .mascot-body{border-color:color-mix(in srgb,var(--mascot-color),transparent 45%)}
+.mascot-avatar .mascot-base{background:radial-gradient(ellipse,color-mix(in srgb,var(--mascot-color),transparent 35%),transparent 70%)}
+.mascot-avatar.no-glow .mascot-head,.mascot-avatar.no-glow .mascot-eye,.mascot-avatar.no-glow .mascot-core,.mascot-avatar.no-glow .mascot-ring{box-shadow:none}
+.mascot-avatar[data-accessory="crown"] .mascot-head::before{content:"♛";position:absolute;top:-19px;color:var(--mascot-color);font-size:17px;text-shadow:0 0 9px var(--mascot-color)}
+.mascot-avatar[data-accessory="halo"] .mascot-head::before{content:"";position:absolute;top:-17px;width:28px;height:8px;border:2px solid var(--mascot-color);border-radius:50%;box-shadow:0 0 9px var(--mascot-color)}
+.mascot-avatar[data-accessory="visor"] .mascot-head::after{content:"";position:absolute;left:4px;right:4px;top:15px;height:8px;border:1px solid var(--mascot-color);border-radius:5px;background:color-mix(in srgb,var(--mascot-color),transparent 65%)}
+.mascot-avatar[data-accessory="antenna"] .mascot-head::before{content:"✦";position:absolute;top:-19px;right:4px;color:var(--mascot-color);font-size:12px}
+.mascot-custom-preview{display:flex;align-items:center;gap:16px;padding:12px 0}
+.mascot-custom-preview .mascot-avatar{transform:scale(.88);transform-origin:left center}
 </style>
 </head>
 <body>
@@ -697,7 +712,7 @@ select.field{
 </header>
 
 <div class="layout">
-<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat">◈　Чат</button><button class="nav-btn" data-view="terms">▤　Умови</button><button class="nav-btn" data-view="telegram">➤　Telegram</button><button class="nav-btn" data-view="personality">✧　Особистість</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
+<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
 
 <main>
 <section class="view active" id="dashboard">
@@ -905,10 +920,25 @@ select.field{
 
 <section class="view" id="personality">
   <div class="panel" style="margin-bottom:13px"><h3 class="section-title">Мій акаунт</h3><div class="mini-row"><span>Користувач</span><strong id="accountEmail">—</strong></div><div class="mini-row"><span>Тип доступу</span><strong id="accountPlan">Free</strong></div></div>
+  <div class="panel" style="margin-bottom:13px">
+    <h3 class="section-title" data-i18n="languageTitle">Мова застосунку</h3>
+    <div class="setting"><div><strong data-i18n="languageLabel">Мова інтерфейсу та відповідей</strong><div class="muted" data-i18n="languageHelp">Авто — відповідати мовою твого повідомлення</div></div>
+      <select class="field" id="languagePreference" style="max-width:155px"><option value="auto">Автоматично</option><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:13px">
+    <h3 class="section-title" data-i18n="mascotTitle">Зовнішність мого AEther</h3>
+    <p class="copy" data-i18n="mascotHelp">Зміни вигляд робота. Налаштування зберігаються у твоєму акаунті.</p>
+    <div class="mascot-custom-preview"><div class="mascot-avatar calm" id="customMascotPreview"><div class="mascot-rings"><div class="mascot-ring r1"></div><div class="mascot-ring r2"></div></div><div class="mascot-head"><div class="mascot-antenna"></div><div class="mascot-eye"></div><div class="mascot-eye"></div></div><div class="mascot-body"><div class="mascot-core"></div></div><div class="mascot-base"></div></div><span id="mascotPreviewLabel">AEther</span></div>
+    <div class="setting"><strong data-i18n="colorLabel">Колір робота</strong><input type="color" id="mascotColor" value="#5eeaff" aria-label="Колір робота"></div>
+    <div class="setting"><strong data-i18n="glowLabel">Світіння</strong><input type="checkbox" id="mascotGlow" checked></div>
+    <div class="setting"><strong data-i18n="accessoryLabel">Аксесуар</strong><select class="field" id="mascotAccessory" style="max-width:155px"><option value="none">Без аксесуара</option><option value="crown">Корона</option><option value="halo">Гало</option><option value="visor">Візор</option><option value="antenna">Подвійна антена</option></select></div>
+    <div class="muted" id="preferencesStatus" role="status">Налаштування синхронізуються з акаунтом.</div>
+  </div>
   <div class="page-head">
     <div>
       <div class="eyebrow">PERSONA ENGINE / 003</div>
-      <h2>Особистість AEther</h2>
+      <h2 data-i18n="personalityTitle">Особистість AEther</h2>
     </div>
   </div>
   <div class="grid">
@@ -1053,7 +1083,7 @@ select.field{
   <div class="page-head">
     <div>
       <div class="eyebrow">CONFIGURATION / 009</div>
-      <h2>Налаштування</h2>
+      <h2 data-i18n="settingsTitle">Налаштування</h2>
     </div>
   </div>
   <div class="panel">
@@ -1080,7 +1110,7 @@ select.field{
   <div class="notice" style="margin-top:12px">Усі дані цього прототипу зберігаються локально в сховищі браузера на цьому пристрої. Не вводь сюди паролі, приватні ключі або конфіденційні повідомлення.</div>
 </section>
 
-<section class="view" id="friends"><div class="page-head"><div><div class="eyebrow">OWNER CONSOLE / PRIVATE</div><h2>Адмін-панель</h2></div><span class="tag">OWNER ONLY</span></div><div class="panel"><h3 class="section-title">Стан AI Core</h3><div class="mini-row"><span>Глобальний стан AI</span><strong id="aiControlState">Завантаження…</strong></div><button class="btn danger" id="aiPauseButton" type="button">Завантаження…</button><p class="copy">Зупиняє або відновлює нові AI-запити для всіх користувачів. Сайт, акаунти та інші розділи залишаються доступними.</p></div><div class="panel" style="margin-top:13px"><h3 class="section-title">Користувачі та тарифи</h3><button class="btn" id="adminLoadUsers" type="button">Оновити користувачів</button><div id="adminUsers" class="copy" style="margin-top:12px">Список ще не завантажено.</div></div><div class="panel" style="margin-top:13px"><h3 class="section-title">Запрошення</h3><div class="mini-row"><span>Термін дії</span><input class="field" id="friendInviteHours" type="number" min="1" max="168" value="24" style="max-width:100px"></div><button class="btn primary" id="friendCreate" style="margin-top:10px">Створити одноразове запрошення</button><div id="friendNewInvite" class="copy" style="margin-top:12px;overflow-wrap:anywhere">Посилання з'явиться тут.</div><div class="mini-row"><span>Стан запрошень</span><strong id="friendApiStatus">Не перевірено</strong></div><p class="copy" id="friendApiMessage">Запрошення доступні лише адміністратору.</p><button class="btn" id="friendLoad" type="button">Завантажити список</button><button class="btn" id="friendRefresh" type="button">Оновити</button><div id="friendInviteList" class="copy" style="margin-top:12px">Список ще не завантажено.</div></div></section>
+<section class="view" id="friends"><div class="page-head"><div><div class="eyebrow">OWNER CONSOLE / PRIVATE</div><h2>Адмін-панель</h2></div><span class="tag">OWNER ONLY</span></div><div class="panel"><h3 class="section-title">Стан AI Core</h3><div class="mini-row"><span>Глобальний стан AI</span><strong id="aiControlState">Завантаження…</strong></div><button class="btn danger" id="aiPauseButton" type="button">Завантаження…</button><p class="copy">Зупиняє або відновлює нові AI-запити для всіх користувачів. Сайт, акаунти та інші розділи залишаються доступними.</p></div><div class="panel" style="margin-top:13px"><h3 class="section-title">Користувачі та тарифи</h3><input class="field" id="adminUserSearch" type="search" placeholder="Пошук за email" style="width:100%;margin-bottom:10px"><button class="btn" id="adminLoadUsers" type="button">Оновити користувачів</button><div id="adminUsers" class="copy" style="margin-top:12px">Список ще не завантажено.</div></div><div class="panel" style="margin-top:13px"><h3 class="section-title">Запрошення</h3><div class="mini-row"><span>Термін дії</span><input class="field" id="friendInviteHours" type="number" min="1" max="168" value="24" style="max-width:100px"></div><button class="btn primary" id="friendCreate" style="margin-top:10px">Створити одноразове запрошення</button><div id="friendNewInvite" class="copy" style="margin-top:12px;overflow-wrap:anywhere">Посилання з'явиться тут.</div><div class="mini-row"><span>Стан запрошень</span><strong id="friendApiStatus">Не перевірено</strong></div><p class="copy" id="friendApiMessage">Запрошення доступні лише адміністратору.</p><button class="btn" id="friendLoad" type="button">Завантажити список</button><button class="btn" id="friendRefresh" type="button">Оновити</button><div id="friendInviteList" class="copy" style="margin-top:12px">Список ще не завантажено.</div></div></section>
 
 
 <section class="view" id="plans">
@@ -1159,12 +1189,12 @@ select.field{
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='aether-002-state';
-const defaults={history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:'https://aether-backend-7wpb.onrender.com'};
+const defaults={language:"auto",mascotColor:"#5eeaff",mascotGlow:true,mascotAccessory:"none",history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:'https://aether-backend-7wpb.onrender.com'};
 let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
 let start=Date.now(),timer=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Не вдалося зберегти локальні дані')}}
 
-let accessToken=sessionStorage.getItem('aether_access_token')||'',currentUser=null,currentChatId=null;
+let accessToken=sessionStorage.getItem('aether_access_token')||'',currentUser=null,currentChatId=null,preferencesSaveTimer=null;
 const backendBase=()=>String(s.backendUrl||'https://aether-backend-7wpb.onrender.com').replace(/\/+$/,'');
 async function api(path,options={}){
  const headers={...(options.headers||{})};
@@ -1251,7 +1281,7 @@ async function send(text){
  if(s.stopped||s.chatClosed||!accessToken)return;
  addMessage(text,'user');
  try{
-  const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId})});
+  const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId,language:s.language||'auto'})});
   currentChatId=data.chatId;addMessage(data.reply,'bot');
   if(data.usage)$('usageInfo').textContent='Залишилось сьогодні: '+data.usage.remaining+' / '+data.usage.limit;
   await loadChats();
@@ -1266,7 +1296,21 @@ $('clearMemory').onclick=()=>{if(!confirm('Очистити локальну п�
 function accept(){if(!$('termsCheck').checked||!$('privacyCheck').checked)return;s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();refresh();log('Підтверджено ознайомлення з умовами')}$('acceptTerms').onclick=accept;
 function welcomeCheck(){$('welcomeAccept').disabled=!$('welcomeTerms').checked||!$('welcomePrivacy').checked}$('welcomeTerms').onchange=welcomeCheck;$('welcomePrivacy').onchange=welcomeCheck;$('welcomeAccept').onclick=()=>{s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();$('welcomeModal').classList.remove('show');refresh();log('Підтверджено ознайомлення з умовами')};$('welcomeRead').onclick=()=>{ $('welcomeModal').classList.remove('show');show('terms')};
 
-// Owner-only administration. Server verifies the admin role for every endpoint.
+ // Per-account language and mascot appearance.
+ const languageCopy={
+ uk:{navChat:"◈　Чат",navTerms:"▤　Умови",navTelegram:"➤　Telegram",navPersonality:"✧　Особистість",personalityTitle:"Особистість AEther",languageTitle:"Мова застосунку",languageLabel:"Мова інтерфейсу та відповідей",languageHelp:"Авто — відповідати мовою твого повідомлення",mascotTitle:"Зовнішність мого AEther",mascotHelp:"Зміни вигляд робота. Налаштування зберігаються у твоєму акаунті.",colorLabel:"Колір робота",glowLabel:"Світіння",accessoryLabel:"Аксесуар",settingsTitle:"Налаштування"},
+ ru:{navChat:"◈　Чат",navTerms:"▤　Условия",navTelegram:"➤　Telegram",navPersonality:"✧　Личность",personalityTitle:"Личность AEther",languageTitle:"Язык приложения",languageLabel:"Язык интерфейса и ответов",languageHelp:"Авто — отвечать на языке твоего сообщения",mascotTitle:"Внешность моего AEther",mascotHelp:"Измени внешний вид робота. Настройки сохраняются в твоём аккаунте.",colorLabel:"Цвет робота",glowLabel:"Свечение",accessoryLabel:"Аксессуар",settingsTitle:"Настройки"},
+ en:{navChat:"◈　Chat",navTerms:"▤　Terms",navTelegram:"➤　Telegram",navPersonality:"✧　Personality",personalityTitle:"AEther personality",languageTitle:"App language",languageLabel:"Interface and reply language",languageHelp:"Auto — reply in the language of your message",mascotTitle:"My AEther appearance",mascotHelp:"Customize the robot. Settings are saved to your account.",colorLabel:"Robot color",glowLabel:"Glow",accessoryLabel:"Accessory",settingsTitle:"Settings"}
+ };
+ function applyLanguage(){const lang=s.language==="auto"?"uk":s.language;const dict=languageCopy[lang]||languageCopy.uk;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(dict[key])el.textContent=dict[key]});document.documentElement.lang=lang;}
+ function applyMascotAppearance(){const color=s.mascotColor||"#5eeaff",accessory=s.mascotAccessory||"none";["mascotAvatar","customMascotPreview"].forEach(id=>{const el=$(id);if(!el)return;el.style.setProperty("--mascot-color",color);el.dataset.accessory=accessory;el.classList.toggle("no-glow",s.mascotGlow===false)});$("mascotColor").value=color;$("mascotGlow").checked=s.mascotGlow!==false;$("mascotAccessory").value=accessory;$("languagePreference").value=s.language||"auto";}
+ async function loadPreferences(){try{const data=await api("/api/me/preferences");Object.assign(s,data.preferences||{});save();applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Налаштування завантажено з акаунта.";}catch(error){applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Не вдалося завантажити налаштування: "+error.message;}}
+ async function savePreferences(){clearTimeout(preferencesSaveTimer);$("preferencesStatus").textContent="Збереження…";preferencesSaveTimer=setTimeout(async()=>{try{const data=await api("/api/me/preferences",{method:"PUT",body:JSON.stringify({language:s.language,mascotColor:s.mascotColor,mascotGlow:s.mascotGlow,mascotAccessory:s.mascotAccessory})});Object.assign(s,data.preferences||{});save();applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Збережено в акаунті.";}catch(error){$("preferencesStatus").textContent="Не вдалося зберегти: "+error.message;}},350);}
+ $("languagePreference").addEventListener("change",e=>{s.language=e.target.value;applyLanguage();savePreferences()});
+ $("mascotColor").addEventListener("input",e=>{s.mascotColor=e.target.value;applyMascotAppearance();savePreferences()});
+ $("mascotGlow").addEventListener("change",e=>{s.mascotGlow=e.target.checked;applyMascotAppearance();savePreferences()});
+ $("mascotAccessory").addEventListener("change",e=>{s.mascotAccessory=e.target.value;applyMascotAppearance();savePreferences()});
+ // Owner-only administration. Server verifies the admin role for every endpoint.
 let friendInvitesCache=[];
 function friendStatus(message,ok=false){
  $('friendApiStatus').textContent=ok?'ПІДКЛЮЧЕНО':'ПОТРІБНА ПЕРЕВІРКА';
@@ -1305,7 +1349,8 @@ $('friendCreate').onclick=async()=>{
 async function loadAdminUsers(){
  try{
   const data=await api('/api/admin/users');const box=$('adminUsers');box.innerHTML='';
-  (data.users||[]).forEach(user=>{
+  const search=($("adminUserSearch")?.value||"").trim().toLowerCase();
+   (data.users||[]).filter(user=>!search||user.email.toLowerCase().includes(search)).forEach(user=>{
    const row=document.createElement('div');row.className='admin-user';
    const label=document.createElement('span');label.textContent=user.email+' · '+(user.role==='admin'?'ADMIN':'USER');
    const select=document.createElement('select');select.className='field';
@@ -1354,7 +1399,7 @@ async function selectChat(id){
   await loadChats();
  }catch(error){addMessage(error.message,'bot')}
 }
-function exportData(){const blob=new Blob([JSON.stringify({version:'0.0.8',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.0.8-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
+function exportData(){const blob=new Blob([JSON.stringify({version:'0.1.1',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.1.1-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
 $('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AEther 0.1.0?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
