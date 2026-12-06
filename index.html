@@ -1213,7 +1213,10 @@ function authMode(mode){
  authMessage('');
 }
 document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>authMode(button.dataset.authMode)));
-const authParams=new URLSearchParams(location.search);\nconst inviteFromUrl=authParams.get('invite');\nconst verifyEmailToken=authParams.get('verifyEmail');\nconst resetPasswordToken=authParams.get('resetPassword');
+const authParams=new URLSearchParams(location.search);
+const inviteFromUrl=authParams.get('invite');
+const verifyEmailToken=authParams.get('verifyEmail');
+const resetPasswordToken=authParams.get('resetPassword');
 if(inviteFromUrl)$('registerInvite').value=inviteFromUrl;
 async function activateAccount(user){
  currentUser=user;
@@ -1300,7 +1303,11 @@ function renderMemory(){const box=$('memoryLog');box.innerHTML='';if(!s.incident
 const insultWords=['тупий бот','дебіл','ідіот','нікчема','кончений','заткнись','ти придурок','тупа машина'];
 function isTargetedInsult(t){const q=t.toLowerCase();return insultWords.some(w=>q.includes(w))&&(/\b(ти|тебе|тобі|твої|бот|aether|шi|ші)\b/i.test(q))}
 function isCriticism(t){const q=t.toLowerCase();return /(помилк|неправильн|не працю|погано виконав|не те зробив|не згод|неправда|перероби)/i.test(q)}
-function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.1.1\nЛокальне ядро: ONLINE\nМовна модель: НЕ ПІДКЛЮЧЕНА\nGuardian: '+(s.stopped?'STOPPED':'ACTIVE')+'\nRespect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.1.1 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 1.0 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
+function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.1.1
+Локальне ядро: ONLINE
+Мовна модель: НЕ ПІДКЛЮЧЕНА
+Guardian: '+(s.stopped?'STOPPED':'ACTIVE')+'
+Respect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.1.1 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 1.0 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
 async function send(text){
  if(s.stopped||s.chatClosed||!accessToken)return;
  addMessage(text,'user');
@@ -1550,7 +1557,10 @@ $('checkGateway').addEventListener('click',async()=>{
 });
 if(s.backendUrl){setGatewayState('АДРЕСУ ЗБЕРЕЖЕНО','Backend ще не перевірявся в цій сесії. Натисни «Перевірити з’єднання».')}
 
-refresh();renderMemory();if(!s.accepted)$('welcomeModal').classList.add('show');save();\nif(verifyEmailToken){authMode('login');authMessage('Перевіряю адресу електронної пошти…');api('/api/auth/verify-email',{method:'POST',body:JSON.stringify({token:verifyEmailToken})}).then(async data=>{history.replaceState({},'',location.pathname);await finishLogin(data)}).catch(error=>{history.replaceState({},'',location.pathname);authMessage(error.message)})}\nelse if(resetPasswordToken){authMode('reset');authMessage('Введи новий пароль для свого акаунта.')}\nelse initAuth();
+refresh();renderMemory();if(!s.accepted)$('welcomeModal').classList.add('show');save();
+if(verifyEmailToken){authMode('login');authMessage('Перевіряю адресу електронної пошти…');api('/api/auth/verify-email',{method:'POST',body:JSON.stringify({token:verifyEmailToken})}).then(async data=>{history.replaceState({},'',location.pathname);await finishLogin(data)}).catch(error=>{history.replaceState({},'',location.pathname);authMessage(error.message)})}
+else if(resetPasswordToken){authMode('reset');authMessage('Введи новий пароль для свого акаунта.')}
+else initAuth();
 })();
 </script>
 </body>
