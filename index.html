@@ -620,6 +620,12 @@ footer{
   padding:24px;box-shadow:0 28px 90px rgba(0,0,0,.62),var(--glow);
 }
 .modal h2{margin-top:0;font-size:21px}
+.setup-choice{border:1px solid var(--line);border-radius:15px;padding:14px;background:rgba(5,18,34,.72);margin:10px 0}
+.setup-choice.active{border-color:var(--cyan);box-shadow:0 0 18px rgba(94,234,255,.12)}
+.setup-choice.disabled{opacity:.68}
+.setup-choice strong{display:block;font-size:14px;margin-bottom:5px}
+.setup-choice p{font-size:11.5px;line-height:1.55;color:var(--muted);margin:0}
+.setup-status{font-size:11.5px;line-height:1.55;color:var(--muted);margin:12px 0;min-height:20px}
 .check{
   display:flex;gap:10px;align-items:flex-start;
   font-size:12.5px;line-height:1.55;color:#c2d6e6;margin:13px 0;
@@ -1172,6 +1178,32 @@ select.field{
   </div>
 </div>
 
+<div class="modal-backdrop" id="aiSetupModal" aria-modal="true" role="dialog" aria-labelledby="aiSetupTitle">
+  <div class="modal">
+    <div class="eyebrow">AETHER CORE / FIRST START</div>
+    <h2 id="aiSetupTitle">Підготуй AETHER до роботи</h2>
+    <p class="copy">Спочатку обери мову та спосіб роботи AI. Налаштування можна буде змінити пізніше.</p>
+    <label class="copy" for="setupLanguage">Мова інтерфейсу та відповідей</label>
+    <select class="field" id="setupLanguage" style="width:100%;margin:7px 0 14px">
+      <option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option><option value="auto">Автоматично</option>
+    </select>
+    <div class="setup-choice active" id="setupCloudChoice">
+      <strong>☁ Cloud AI · доступний зараз</strong>
+      <p>Модель працює на сервері. Потрібне підключення до інтернету та налаштований AI-провайдер на сервері AETHER. Повідомлення передаються цьому провайдеру для створення відповіді.</p>
+      <button class="btn" id="setupCheckCloud" type="button" style="margin-top:10px">Перевірити готовність Cloud AI</button>
+    </div>
+    <div class="setup-choice disabled" aria-disabled="true">
+      <strong>◈ Local AI · готується</strong>
+      <p>Модель працюватиме безпосередньо на телефоні. Для цього ми інтегруємо Android-рушій у AETHER, перевірятимемо сумісність і завантажуватимемо модель у пам’ять застосунку. У цій збірці локальний режим ще недоступний.</p>
+    </div>
+    <div class="notice">Зараз AETHER не встановлює сторонні APK і не завантажує невідомі AI-файли. Коли Local AI буде готовий, розмір завантаження та потрібне місце буде показано до підтвердження.</div>
+    <div class="setup-status" id="setupAiStatus" role="status">Cloud AI ще не перевірено.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn primary" id="setupContinue" type="button">Зберегти та продовжити</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="telegramModal">
   <div class="modal">
     <div class="eyebrow">TELEGRAM LAUNCH / CONFIRMATION</div>
@@ -1215,7 +1247,7 @@ function authMode(mode){
 document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>authMode(button.dataset.authMode)));
 const inviteFromUrl=new URLSearchParams(location.search).get('invite');
 if(inviteFromUrl)$('registerInvite').value=inviteFromUrl;
-async function activateAccount(user){
+async function activateAccount(user,firstRun=false){
  currentUser=user;
  $('authGate').style.display='none';
  $('aetherApp').style.display='block';
@@ -1224,14 +1256,20 @@ async function activateAccount(user){
  $('accountEmail').textContent=user.email||'—';
  $('accountPlan').textContent=(user.plan||'free').toUpperCase();
  show('chat');
+ await loadPreferences();
  await loadChats();
  await loadUsage();
  if(user.role==='admin'){await friendLoadInvites();await loadAdminUsers();await loadAiControl()}
+ const pending=localStorage.getItem('aether_ai_setup_pending');
+ if(firstRun||(pending&&pending===String(user.email||''))){
+  $('setupLanguage').value=s.language||'auto';
+  $('aiSetupModal').classList.add('show');
+ }
 }
-async function finishLogin(data){
+async function finishLogin(data,firstRun=false){
  accessToken=data.accessToken;
  sessionStorage.setItem('aether_access_token',accessToken);
- await activateAccount(data.user);
+ await activateAccount(data.user,firstRun);
 }
 $('authLoginForm').addEventListener('submit',async event=>{
  event.preventDefault();authMessage('Виконується вхід…');
@@ -1240,7 +1278,7 @@ $('authLoginForm').addEventListener('submit',async event=>{
 });
 $('authRegisterForm').addEventListener('submit',async event=>{
  event.preventDefault();authMessage('Створюється акаунт…');
- try{const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});await finishLogin(data)}
+ try{const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});localStorage.setItem('aether_ai_setup_pending',String(data.user?.email||''));await finishLogin(data,true)}
  catch(error){authMessage(error.message)}
 });
 $('authAdminForm').addEventListener('submit',async event=>{
@@ -1252,6 +1290,37 @@ $('authAdminForm').addEventListener('submit',async event=>{
   $('bootstrapToken').value='';
   await finishLogin(data);
  }catch(error){authMessage(error.message)}
+});
+$('setupCheckCloud').addEventListener('click',async()=>{
+ const button=$('setupCheckCloud');button.disabled=true;$('setupAiStatus').textContent='Перевіряю стан AI-сервера…';
+ try{
+  const data=await api('/api/ai/status');
+  if(data.configured){
+   $('setupAiStatus').textContent='Cloud AI налаштований на сервері'+(data.model?' (модель: '+data.model+')':'')+'. Можна продовжувати.';
+   $('setupAiStatus').style.color='var(--good)';
+  }else{
+   $('setupAiStatus').textContent='Backend доступний, але AI-провайдер ще не налаштований. Cloud AI запрацює після додавання ключа провайдера в захищені змінні Render.';
+   $('setupAiStatus').style.color='var(--warn)';
+  }
+ }catch(error){
+  $('setupAiStatus').textContent='Не вдалося перевірити Cloud AI: '+error.message;
+  $('setupAiStatus').style.color='var(--danger)';
+ }finally{button.disabled=false}
+});
+$('setupContinue').addEventListener('click',async()=>{
+ const button=$('setupContinue');button.disabled=true;
+ const language=$('setupLanguage').value;
+ $('setupAiStatus').textContent='Зберігаю мову…';$('setupAiStatus').style.color='var(--muted)';
+ try{
+  const data=await api('/api/me/preferences',{method:'PUT',body:JSON.stringify({language,mascotColor:s.mascotColor,mascotGlow:s.mascotGlow,mascotAccessory:s.mascotAccessory})});
+  Object.assign(s,data.preferences||{},{language});save();applyLanguage();applyMascotAppearance();
+  localStorage.removeItem('aether_ai_setup_pending');
+  $('aiSetupModal').classList.remove('show');
+  log('Початкове налаштування AETHER завершено');
+ }catch(error){
+  $('setupAiStatus').textContent='Не вдалося зберегти налаштування: '+error.message;
+  $('setupAiStatus').style.color='var(--danger)';
+ }finally{button.disabled=false}
 });
 $('logoutButton').addEventListener('click',()=>{
  sessionStorage.removeItem('aether_access_token');accessToken='';currentUser=null;currentChatId=null;
