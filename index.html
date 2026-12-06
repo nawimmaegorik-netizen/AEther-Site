@@ -672,10 +672,16 @@ select.field{
     transition:none !important;
   }
 }
+
+#authGate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,.96);backdrop-filter:blur(18px)}
+.auth-card{width:min(460px,100%);padding:26px;border:1px solid var(--line-strong);border-radius:24px;background:linear-gradient(145deg,rgba(10,27,51,.98),rgba(4,12,28,.98));box-shadow:var(--shadow),var(--glow)}
+.auth-card h1{margin:0 0 6px;letter-spacing:4px}.auth-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.auth-tabs .active{border-color:var(--cyan);box-shadow:var(--glow)}
+.auth-form{display:grid;gap:10px}.auth-form[hidden]{display:none}.auth-form label{font-size:12px;color:var(--muted)}.auth-form input{width:100%;margin-top:5px}#authMessage{min-height:20px;margin-top:12px;color:var(--warn);font-size:12px;overflow-wrap:anywhere}
+.chat-list{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}.chat-list button{white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}.chat-list button.active{border-color:var(--cyan);color:var(--cyan)}#usageInfo{font-size:11px;color:var(--muted)}.admin-user{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
-<div class="app">
+<div id="authGate"><div class="auth-card"><div class="eyebrow">SECURE ACCESS / AEther</div><h1>AEther</h1><p class="copy">Особистий простір AI. Вхід доступний власнику та користувачам із запрошенням.</p><div class="auth-tabs"><button class="btn active" type="button" data-auth-mode="login">Увійти</button><button class="btn" type="button" data-auth-mode="register">Реєстрація</button><button class="btn" type="button" data-auth-mode="admin">Перший адміністратор</button></div><form class="auth-form" id="authLoginForm"><label>Email<input class="field" id="loginEmail" type="email" autocomplete="username" required></label><label>Пароль<input class="field" id="loginPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Увійти в AEther</button></form><form class="auth-form" id="authRegisterForm" hidden><label>Код запрошення<input class="field" id="registerInvite" autocomplete="off" required></label><label>Email<input class="field" id="registerEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="registerPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити акаунт</button></form><form class="auth-form" id="authAdminForm" hidden><p class="copy">Одноразове створення єдиного адміністратора. ADMIN_TOKEN використовується лише для початкового налаштування.</p><label>ADMIN_TOKEN із Render<input class="field" id="bootstrapToken" type="password" autocomplete="off" required></label><label>Твій email<input class="field" id="bootstrapEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="bootstrapPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити мій адмін-акаунт</button></form><div id="authMessage" role="status"></div></div></div><div class="app" id="aetherApp" style="display:none">
 <header>
   <div class="brand">
     <div class="logo-wrap">
@@ -691,22 +697,7 @@ select.field{
 </header>
 
 <div class="layout">
-<aside>
-  <div class="nav-label">NAVIGATION</div>
-  <button class="nav-btn active" data-view="dashboard">⌂　Панель</button>
-  <button class="nav-btn" data-view="plans">◇　Плани доступу</button>
-  <button class="nav-btn" data-view="chat">◈　Чат</button>
-  <button class="nav-btn" data-view="aiCore">✧　AI Core</button>
-  <button class="nav-btn" data-view="telegram">➤　Telegram</button>
-  <button class="nav-btn" data-view="friends">♧　Доступ друзів</button>
-  <button class="nav-btn" data-view="personality">✧　Особистість</button>
-  <button class="nav-btn" data-view="memory">◉　Пам'ять взаємодій</button>
-  <button class="nav-btn" data-view="guardian">⛨　Guardian STOP</button>
-  <button class="nav-btn" data-view="terms">▤　Умови</button>
-  <button class="nav-btn" data-view="modules">▦　Модулі</button>
-  <button class="nav-btn" data-view="activity">≋　Активність</button>
-  <button class="nav-btn" data-view="settings">⚙　Налаштування</button>
-</aside>
+<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat">◈　Чат</button><button class="nav-btn" data-view="terms">▤　Умови</button><button class="nav-btn" data-view="telegram">➤　Telegram</button><button class="nav-btn" data-view="personality">✧　Особистість</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
 
 <main>
 <section class="view active" id="dashboard">
