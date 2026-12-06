@@ -25,10 +25,10 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
           if (!scripts.length) throw new Error('No inline script found');
-          fs.writeFileSync('/tmp/aether-inline.js', scripts.join('\\n'));
-          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+          fs.writeFileSync('/tmp/aether-inline.js', scripts.join('\n'));
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
           for (const id of ['settings', 'aiModeSetting', 'localAiDownload', 'localAiLoad', 'aiSetupModal']) {
