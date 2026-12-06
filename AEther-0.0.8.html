@@ -1,0 +1,1439 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020617">
+<title>AEther 0.0.8 — Personal Digital Ecosystem</title>
+<style>
+:root{
+  --bg:#020617;
+  --bg2:#0a1628;
+  --panel:rgba(8,22,44,.80);
+  --panel2:rgba(12,28,52,.74);
+  --panel-solid:#0b1a2e;
+  --line:rgba(94,234,255,.22);
+  --line-strong:rgba(94,234,255,.45);
+  --cyan:#5eeaff;
+  --cyan-dim:#3bc8e0;
+  --blue:#4d9fff;
+  --purple:#a78bfa;
+  --purple-dim:#7c5cbf;
+  --text:#eaf6ff;
+  --muted:#8ba3b8;
+  --good:#5eead4;
+  --warn:#fbbf24;
+  --danger:#fb7185;
+  --shadow:0 14px 44px rgba(0,120,220,.16);
+  --glow:0 0 30px rgba(94,234,255,.30);
+  --glow-purple:0 0 34px rgba(167,139,250,.28);
+  --radius:20px;
+  --radius-sm:14px;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:var(--font);
+  background:
+    radial-gradient(ellipse 90% 55% at 90% -10%,rgba(56,120,255,.22),transparent 55%),
+    radial-gradient(ellipse 70% 50% at -5% 105%,rgba(0,210,230,.14),transparent 50%),
+    radial-gradient(ellipse 55% 40% at 50% 45%,rgba(140,90,255,.08),transparent 65%),
+    radial-gradient(circle at 20% 30%,rgba(94,234,255,.04),transparent 40%),
+    var(--bg);
+  overflow-x:hidden;
+}
+/* Subtle star field */
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.7),transparent),
+    radial-gradient(1px 1px at 28% 72%,rgba(180,230,255,.6),transparent),
+    radial-gradient(1.5px 1.5px at 48% 32%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1px 1px at 65% 58%,rgba(160,220,255,.55),transparent),
+    radial-gradient(1.5px 1.5px at 82% 22%,rgba(255,255,255,.65),transparent),
+    radial-gradient(1px 1px at 91% 78%,rgba(180,230,255,.5),transparent),
+    radial-gradient(1px 1px at 8% 88%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.5px 1.5px at 38% 8%,rgba(200,240,255,.55),transparent),
+    radial-gradient(1px 1px at 72% 92%,rgba(255,255,255,.45),transparent),
+    radial-gradient(1px 1px at 55% 48%,rgba(160,220,255,.4),transparent);
+  background-size:100% 100%;
+  z-index:0;
+}
+/* Soft grid overlay */
+body:after{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.06;
+  background-image:
+    linear-gradient(rgba(94,234,255,.35) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(94,234,255,.35) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 85% 65% at 50% 25%,black,transparent);
+  z-index:0;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.app{max-width:1240px;margin:0 auto;padding:16px 16px 32px;position:relative;z-index:1}
+
+/* ========== Header ========== */
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:14px;margin-bottom:18px;flex-wrap:wrap;
+  padding:11px 16px;
+  background:linear-gradient(135deg,rgba(10,26,52,.72),rgba(8,18,40,.62));
+  border:1px solid rgba(94,234,255,.22);
+  border-radius:18px;
+  box-shadow:0 10px 36px rgba(0,100,220,.12), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(22px) saturate(1.45);
+  -webkit-backdrop-filter:blur(22px) saturate(1.45);
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo-wrap{
+  position:relative;width:50px;height:50px;flex-shrink:0;
+}
+.logo{
+  width:50px;height:50px;border:1.5px solid rgba(94,234,255,.55);
+  border-radius:16px;display:grid;place-items:center;
+  color:var(--cyan);font-weight:900;letter-spacing:-1.5px;
+  background:linear-gradient(145deg,rgba(94,234,255,.18),rgba(79,140,255,.1));
+  box-shadow:0 0 24px rgba(94,234,255,.35),inset 0 1px 0 rgba(255,255,255,.12);
+  font-size:22px;position:relative;z-index:1;
+}
+.mascot-orb{
+  position:absolute;inset:-5px;border-radius:20px;
+  background:conic-gradient(from 180deg,transparent,rgba(94,234,255,.45),transparent 38%,rgba(167,139,250,.3),transparent 70%);
+  animation:orb-spin 7s linear infinite;opacity:.75;pointer-events:none;
+}
+@keyframes orb-spin{to{transform:rotate(360deg)}}
+.brand-text h1{
+  font-size:18px;letter-spacing:3.8px;margin:0;font-weight:700;
+  background:linear-gradient(90deg,var(--cyan),var(--blue) 55%,var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.brand-text small{
+  font-size:9.5px;letter-spacing:2px;color:var(--muted);display:block;margin-top:3px;
+}
+.pill{
+  font-size:10.5px;padding:8px 14px;border:1px solid rgba(94,234,255,.42);
+  border-radius:999px;color:var(--good);
+  background:rgba(94,234,255,.09);
+  box-shadow:0 0 20px rgba(94,234,255,.14);
+  white-space:nowrap;
+  font-weight:600;
+  letter-spacing:.3px;
+}
+.pill.stopped{color:var(--danger);border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.1)}
+
+/* ========== Layout ========== */
+.layout{
+  display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;
+}
+aside,.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(22px) saturate(1.35);
+  -webkit-backdrop-filter:blur(22px) saturate(1.35);
+}
+aside{
+  padding:12px 10px;height:max-content;position:sticky;top:12px;
+  background:linear-gradient(165deg,rgba(10,26,52,.86),rgba(8,18,38,.78));
+  border:1px solid rgba(94,234,255,.2);
+}
+.nav-label,.eyebrow{
+  font-size:9px;letter-spacing:2.2px;color:#6b8fa8;text-transform:uppercase;
+}
+.nav-label{padding:12px 10px 8px}
+.nav-btn{
+  width:100%;padding:11px 12px;text-align:left;
+  border:1px solid transparent;border-radius:12px;
+  background:transparent;color:var(--muted);margin:2px 0;
+  transition:color .18s,background .18s,border-color .18s,box-shadow .18s;
+  font-size:12.5px;
+}
+.nav-btn:hover{
+  color:var(--cyan);background:rgba(94,234,255,.09);border-color:rgba(94,234,255,.18);
+}
+.nav-btn.active{
+  color:var(--cyan);background:rgba(94,234,255,.15);
+  border-color:rgba(94,234,255,.36);
+  box-shadow:0 0 22px rgba(94,234,255,.16),inset 0 0 14px rgba(94,234,255,.05);
+  font-weight:600;
+}
+.view{display:none}
+.view.active{display:block;animation:view-in .28s cubic-bezier(.22,.7,.3,1)}
+@keyframes view-in{
+  from{opacity:0;transform:translateY(10px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+main{min-width:0}
+.page-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:12px;margin:2px 0 16px;flex-wrap:wrap;
+}
+h2{font-size:23px;margin:4px 0 0;font-weight:700;letter-spacing:.3px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{padding:16px;transition:border-color .25s ease,box-shadow .25s ease}
+.panel:hover{border-color:rgba(94,234,255,.32)}
+.hero{
+  grid-column:1/-1;min-height:190px;position:relative;overflow:hidden;padding:22px;
+  background:
+    linear-gradient(135deg,rgba(12,38,72,.84),rgba(14,28,58,.74)),
+    radial-gradient(ellipse 80% 60% at 88% 15%,rgba(94,234,255,.10),transparent),
+    radial-gradient(ellipse 50% 40% at 10% 90%,rgba(167,139,250,.06),transparent);
+  border:1px solid rgba(94,234,255,.28);
+}
+.hero:after{
+  content:"";position:absolute;width:220px;height:220px;
+  border:1px solid rgba(94,234,255,.18);border-radius:50%;
+  right:-55px;top:-65px;
+  box-shadow:0 0 0 24px rgba(94,234,255,.035),0 0 0 48px rgba(94,234,255,.02);
+  pointer-events:none;
+}
+.hero:before{
+  content:"";position:absolute;width:130px;height:130px;
+  border:1px solid rgba(167,139,250,.18);border-radius:50%;
+  left:-35px;bottom:-45px;
+  box-shadow:0 0 50px rgba(167,139,250,.1);
+  pointer-events:none;
+}
+.hero h3{font-size:25px;margin:8px 0 8px;line-height:1.25;font-weight:700}
+.hero p{font-size:13px;line-height:1.6;color:var(--muted);max-width:580px;margin:0}
+.metric{font-size:26px;color:var(--cyan);margin:6px 0 2px;font-weight:700;letter-spacing:.5px;text-shadow:0 0 20px rgba(94,234,255,.3)}
+.metric-label{font-size:9.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+.section-title{font-size:13px;margin:0 0 12px;font-weight:600;color:var(--text)}
+.mini-row,.setting{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:10px 0;border-bottom:1px solid rgba(120,180,220,.1);
+  font-size:12.5px;
+}
+.mini-row:last-child,.setting:last-child{border:0}
+.tag{
+  color:var(--good);font-size:10px;font-weight:600;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(94,234,255,.09);border:1px solid rgba(94,234,255,.25);
+}
+.btn{
+  border:1px solid rgba(94,234,255,.42);border-radius:12px;
+  padding:10px 14px;background:rgba(50,140,190,.14);
+  color:var(--cyan);
+  transition:transform .15s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease;
+  font-size:12.5px;font-weight:500;
+}
+.btn:hover{background:rgba(94,234,255,.16);box-shadow:0 0 18px rgba(94,234,255,.2);border-color:rgba(94,234,255,.55)}
+.btn:active{transform:scale(.96)}
+.btn.primary{
+  background:linear-gradient(135deg,#5eeaff,#4d9fff);
+  color:#031018;font-weight:700;border:0;
+  box-shadow:0 4px 20px rgba(94,234,255,.3);
+}
+.btn.primary:hover{box-shadow:0 6px 28px rgba(94,234,255,.4)}
+.btn.danger{
+  border-color:rgba(251,113,133,.5);color:#fda4af;
+  background:rgba(251,113,133,.12);
+}
+.btn.danger:hover{background:rgba(251,113,133,.2);box-shadow:0 0 18px rgba(251,113,133,.18)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* ========== Chat ========== */
+.chat-shell{
+  height:min(62vh,580px);min-height:360px;
+  display:flex;flex-direction:column;
+}
+.messages{
+  flex:1;overflow:auto;display:flex;flex-direction:column;
+  gap:11px;padding:2px 2px 12px;
+  scrollbar-width:thin;scrollbar-color:rgba(94,234,255,.28) transparent;
+}
+.message{
+  max-width:88%;padding:12px 14px;border-radius:16px;
+  font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
+  animation:msg-in .32s cubic-bezier(.22,.7,.3,1) both;
+}
+@keyframes msg-in{
+  from{opacity:0;transform:translateY(10px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.message.bot{
+  align-self:flex-start;
+  background:linear-gradient(135deg,rgba(28,88,140,.30),rgba(36,96,150,.22));
+  border:1px solid rgba(94,234,255,.24);
+  box-shadow:0 4px 18px rgba(0,0,0,.2);
+}
+.message.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,rgba(48,108,210,.34),rgba(56,118,220,.28));
+  border:1px solid rgba(80,150,255,.36);
+}
+.message small{
+  display:block;color:var(--muted);font-size:9.5px;
+  letter-spacing:1.1px;margin-bottom:5px;text-transform:uppercase;
+}
+.chat-form{
+  display:flex;gap:9px;border-top:1px solid var(--line);padding-top:13px;
+}
+.chat-form input,.field{
+  min-width:0;width:100%;
+  background:rgba(4,12,24,.88);
+  border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px 14px;outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.chat-form input:focus,.field:focus{
+  border-color:rgba(94,234,255,.6);
+  box-shadow:0 0 0 3px rgba(94,234,255,.12);
+}
+.module{display:flex;justify-content:space-between;gap:12px;align-items:center;transition:border-color .22s ease,box-shadow .22s ease}
+.module:hover{border-color:rgba(94,234,255,.35);box-shadow:0 0 24px rgba(94,234,255,.1)}
+.module strong{font-size:13.5px}
+.module p{font-size:11.5px;color:var(--muted);margin:3px 0 0}
+.state{
+  font-size:10px;color:var(--good);
+  border:1px solid rgba(94,234,255,.32);border-radius:999px;
+  padding:5px 10px;white-space:nowrap;font-weight:600;
+}
+.log-item{
+  border-left:2px solid rgba(94,234,255,.55);
+  padding:4px 0 11px 13px;margin:4px 0;
+  font-size:12.5px;color:var(--muted);
+}
+.log-item strong{color:var(--text)}
+.setting input{width:18px;height:18px;accent-color:var(--cyan)}
+.copy{font-size:12px;line-height:1.65;color:var(--muted)}
+.terms h3{font-size:14px;color:var(--cyan);margin:18px 0 7px}
+.terms p,.terms li{font-size:12.5px;line-height:1.7;color:#b0c4d4}
+.terms ul{padding-left:18px}
+.notice{
+  border:1px solid rgba(251,191,36,.38);
+  background:rgba(251,191,36,.07);
+  color:#f5d98a;padding:12px 14px;border-radius:13px;
+  font-size:11.5px;line-height:1.55;
+}
+.plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.plan-card{position:relative;overflow:hidden;border:1px solid var(--line-strong);border-radius:18px;padding:18px;background:linear-gradient(145deg,rgba(10,32,58,.88),rgba(8,19,40,.82));box-shadow:var(--shadow)}
+.plan-card.premium{border-color:rgba(167,139,250,.48);background:linear-gradient(145deg,rgba(37,25,72,.42),rgba(8,19,40,.88))}
+.plan-card h3{margin:0 0 6px;font-size:17px}
+.plan-price{font-size:28px;font-weight:750;color:var(--cyan);margin:12px 0 2px}
+.plan-card.premium .plan-price{color:var(--purple)}
+.plan-limit{font-size:11px;color:var(--muted)}
+.plan-card ul{padding-left:18px;margin:14px 0 0}
+.plan-card li{font-size:12px;line-height:1.7;color:#c2d5e4;margin:3px 0}
+.plan-state{display:inline-block;margin-top:12px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:10px;color:var(--muted)}
+@media(max-width:560px){.plans-grid{grid-template-columns:1fr}}
+
+.stopbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stop-state{font-size:11.5px;color:var(--good);font-weight:500}
+.stop-state.stopped{color:var(--danger)}
+.bar{height:6px;border-radius:9px;background:rgba(94,234,255,.12);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .2s}
+footer{
+  text-align:center;color:#4a6578;font-size:10.5px;
+  padding:22px 0 8px;letter-spacing:1.4px;
+  opacity:.9;
+}
+
+/* ========== Holographic Mascot Robot ========== */
+.mascot-slot{
+  display:flex;align-items:center;gap:16px;
+  margin-top:16px;padding:14px 16px;
+  background:linear-gradient(135deg,rgba(94,234,255,.07),rgba(167,139,250,.05));
+  border:1px solid rgba(94,234,255,.25);
+  border-radius:18px;
+  box-shadow:0 0 28px rgba(94,234,255,.1), inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative;
+  overflow:hidden;
+}
+.mascot-slot::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 80% at 20% 50%,rgba(94,234,255,.06),transparent 70%);
+}
+/* Robot container */
+.mascot-avatar{
+  width:76px;height:88px;
+  position:relative;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;
+  animation:mascot-float 4.5s ease-in-out infinite;
+}
+/* Energy rings */
+.mascot-rings{
+  position:absolute;inset:-8px -10px -6px;
+  pointer-events:none;z-index:0;
+}
+.mascot-ring{
+  position:absolute;border-radius:50%;
+  border:1px solid rgba(94,234,255,.28);
+  box-shadow:0 0 10px rgba(94,234,255,.12);
+}
+.mascot-ring.r1{inset:0;animation:ring-spin 12s linear infinite}
+.mascot-ring.r2{
+  inset:6px 4px;border-color:rgba(167,139,250,.22);
+  box-shadow:0 0 8px rgba(167,139,250,.1);
+  animation:ring-spin 18s linear infinite reverse;
+}
+/* Head */
+.mascot-head{
+  width:46px;height:38px;border-radius:15px 15px 11px 11px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 28%,rgba(190,245,255,.4),transparent 60%),
+    linear-gradient(160deg,rgba(42,95,150,.92),rgba(18,48,88,.96));
+  border:1.5px solid rgba(94,234,255,.55);
+  box-shadow:0 0 20px rgba(94,234,255,.35), inset 0 1px 0 rgba(255,255,255,.18);
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+}
+/* Antenna */
+.mascot-antenna{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  width:3px;height:10px;
+  background:linear-gradient(to top,rgba(94,234,255,.8),rgba(167,139,250,.6));
+  border-radius:2px;
+  box-shadow:0 0 6px rgba(94,234,255,.5);
+}
+.mascot-antenna::after{
+  content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle,var(--cyan),rgba(77,159,255,.8));
+  box-shadow:0 0 10px rgba(94,234,255,.7);
+  animation:antenna-pulse 2.4s ease-in-out infinite;
+}
+/* Eyes */
+.mascot-eye{
+  width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff,var(--cyan) 50%,rgba(40,140,200,.9));
+  box-shadow:0 0 8px rgba(94,234,255,.8),0 0 14px rgba(94,234,255,.4);
+  position:relative;
+}
+.mascot-eye::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.85);
+}
+/* Body */
+.mascot-body{
+  width:36px;height:28px;margin-top:-2px;
+  border-radius:6px 6px 12px 12px;
+  background:linear-gradient(180deg,rgba(30,70,120,.85),rgba(15,40,80,.95));
+  border:1.5px solid rgba(94,234,255,.4);
+  border-top:none;
+  box-shadow:0 4px 14px rgba(0,100,200,.2), inset 0 0 12px rgba(94,234,255,.08);
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.mascot-core{
+  width:15px;height:15px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.85),var(--cyan) 42%,rgba(77,159,255,.65));
+  box-shadow:0 0 14px rgba(94,234,255,.7),0 0 24px rgba(94,234,255,.3);
+  animation:core-pulse 2.8s ease-in-out infinite;
+}
+/* Arms hint */
+.mascot-arm{
+  position:absolute;top:8px;width:6px;height:14px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(60,120,180,.7),rgba(40,90,150,.5));
+  border:1px solid rgba(94,234,255,.25);
+}
+.mascot-arm.left{left:-7px;transform:rotate(12deg)}
+.mascot-arm.right{right:-7px;transform:rotate(-12deg)}
+/* Base glow */
+.mascot-base{
+  position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+  width:40px;height:6px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(94,234,255,.35),transparent 70%);
+  filter:blur(2px);z-index:0;
+}
+.mascot-meta{min-width:0;position:relative;z-index:1}
+.mascot-meta strong{font-size:13.5px;display:block;letter-spacing:.3px}
+.mascot-meta span{font-size:10.5px;color:var(--muted)}
+
+/* --- State: calm (default) --- */
+.mascot-avatar.calm .mascot-eye{
+  animation:eye-blink 5s ease-in-out infinite;
+}
+.mascot-avatar.calm .mascot-core{
+  animation:core-pulse 2.8s ease-in-out infinite;
+}
+
+/* --- State: happy --- */
+.mascot-avatar.happy .mascot-head{
+  border-color:rgba(94,234,212,.6);
+  box-shadow:0 0 22px rgba(94,234,212,.45), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.mascot-avatar.happy .mascot-eye{
+  height:7px;border-radius:50% 50% 40% 40%;
+  background:radial-gradient(circle at 35% 40%,#fff,var(--good) 55%,rgba(40,180,160,.9));
+  box-shadow:0 0 10px rgba(94,234,212,.85);
+  animation:none;
+}
+.mascot-avatar.happy .mascot-core{
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.8),var(--good) 50%,rgba(40,180,160,.6));
+  box-shadow:0 0 14px rgba(94,234,212,.7);
+  animation:core-pulse 1.6s ease-in-out infinite;
+}
+.mascot-avatar.happy .mascot-antenna::after{
+  background:radial-gradient(circle,var(--good),rgba(40,180,160,.8));
+  box-shadow:0 0 12px rgba(94,234,212,.8);
+}
+.mascot-avatar.happy .mascot-ring{
+  border-color:rgba(94,234,212,.35);
+  box-shadow:0 0 12px rgba(94,234,212,.2);
+}
+
+/* --- State: focus --- */
+.mascot-avatar.focus .mascot-head{
+  border-color:rgba(167,139,250,.55);
+  box-shadow:0 0 20px rgba(167,139,250,.4), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.mascot-avatar.focus .mascot-eye{
+  width:10px;height:6px;border-radius:40%;
+  background:radial-gradient(circle at 40% 40%,#fff,var(--purple) 55%,rgba(100,70,200,.9));
+  box-shadow:0 0 10px rgba(167,139,250,.8);
+  animation:none;
+}
+.mascot-avatar.focus .mascot-core{
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.7),var(--purple) 50%,rgba(100,70,200,.6));
+  box-shadow:0 0 14px rgba(167,139,250,.65);
+}
+.mascot-avatar.focus .mascot-antenna::after{
+  background:radial-gradient(circle,var(--purple),rgba(100,70,200,.8));
+  box-shadow:0 0 12px rgba(167,139,250,.75);
+}
+
+/* --- State: analyze --- */
+.mascot-avatar.analyze{
+  animation:mascot-float 3.2s ease-in-out infinite;
+}
+.mascot-avatar.analyze .mascot-ring.r1{animation:ring-spin 3.5s linear infinite}
+.mascot-avatar.analyze .mascot-ring.r2{animation:ring-spin 5s linear infinite reverse}
+.mascot-avatar.analyze .mascot-core{
+  animation:core-pulse 1s ease-in-out infinite;
+  box-shadow:0 0 16px rgba(94,234,255,.8),0 0 28px rgba(94,234,255,.4);
+}
+.mascot-avatar.analyze .mascot-eye{
+  animation:eye-scan 1.2s ease-in-out infinite;
+}
+.mascot-avatar.analyze .mascot-head{
+  box-shadow:0 0 24px rgba(94,234,255,.4), inset 0 1px 0 rgba(255,255,255,.15);
+}
+
+/* --- State: reply --- */
+.mascot-avatar.reply .mascot-head{
+  border-color:rgba(77,159,255,.6);
+  box-shadow:0 0 26px rgba(77,159,255,.5), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.mascot-avatar.reply .mascot-eye{
+  box-shadow:0 0 12px rgba(77,159,255,.9),0 0 20px rgba(77,159,255,.5);
+  animation:eye-blink 3s ease-in-out infinite;
+}
+.mascot-avatar.reply .mascot-core{
+  animation:core-pulse 1.3s ease-in-out infinite;
+  box-shadow:0 0 18px rgba(77,159,255,.75);
+}
+.mascot-avatar.reply .mascot-antenna::after{
+  animation:antenna-pulse 1s ease-in-out infinite;
+}
+
+/* --- State: concern --- */
+.mascot-avatar.concern .mascot-head{
+  border-color:rgba(251,113,133,.45);
+  box-shadow:0 0 16px rgba(251,113,133,.3), inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:.9;
+}
+.mascot-avatar.concern .mascot-eye{
+  height:6px;width:8px;
+  background:radial-gradient(circle at 40% 40%,#fff,var(--danger) 55%,rgba(200,60,90,.85));
+  box-shadow:0 0 8px rgba(251,113,133,.6);
+  animation:none;
+}
+.mascot-avatar.concern .mascot-core{
+  background:radial-gradient(circle at 40% 35%,rgba(255,200,200,.6),var(--danger) 50%,rgba(180,50,80,.5));
+  box-shadow:0 0 10px rgba(251,113,133,.45);
+  animation:core-pulse 3.5s ease-in-out infinite;
+}
+.mascot-avatar.concern .mascot-antenna::after{
+  background:radial-gradient(circle,var(--danger),rgba(200,60,90,.7));
+  box-shadow:0 0 8px rgba(251,113,133,.5);
+  animation:none;
+}
+.mascot-avatar.concern .mascot-ring{
+  border-color:rgba(251,113,133,.2);
+  opacity:.6;
+}
+.mascot-avatar.concern{
+  animation:mascot-float 5.5s ease-in-out infinite;
+}
+
+/* Keyframes */
+@keyframes mascot-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+@keyframes core-pulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.12);opacity:.85}
+}
+@keyframes antenna-pulse{
+  0%,100%{opacity:1;transform:translateX(-50%) scale(1)}
+  50%{opacity:.7;transform:translateX(-50%) scale(.85)}
+}
+@keyframes ring-spin{
+  to{transform:rotate(360deg)}
+}
+@keyframes eye-blink{
+  0%,42%,48%,100%{transform:scaleY(1)}
+  45%{transform:scaleY(.15)}
+}
+@keyframes eye-scan{
+  0%,100%{opacity:1;box-shadow:0 0 8px rgba(94,234,255,.8)}
+  50%{opacity:.7;box-shadow:0 0 14px rgba(94,234,255,1)}
+}
+@keyframes pulse-glow{
+  0%,100%{box-shadow:0 0 14px rgba(94,234,255,.32)}
+  50%{box-shadow:0 0 30px rgba(94,234,255,.6)}
+}
+
+/* prefers-reduced-motion */
+@media (prefers-reduced-motion:reduce){
+  .mascot-avatar,
+  .mascot-avatar.calm,
+  .mascot-avatar.analyze,
+  .mascot-avatar.concern,
+  .mascot-ring,
+  .mascot-core,
+  .mascot-antenna::after,
+  .mascot-eye{
+    animation:none !important;
+  }
+}
+
+/* ========== Modals ========== */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(2,8,18,.93);
+  z-index:20;display:none;place-items:center;padding:16px;
+  backdrop-filter:blur(10px);
+}
+.modal-backdrop.show{display:grid}
+.modal{
+  width:min(540px,100%);max-height:88vh;overflow:auto;
+  background:linear-gradient(160deg,#0c1f38,#0a1628);
+  border:1px solid var(--line-strong);border-radius:22px;
+  padding:24px;box-shadow:0 28px 90px rgba(0,0,0,.62),var(--glow);
+}
+.modal h2{margin-top:0;font-size:21px}
+.check{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:12.5px;line-height:1.55;color:#c2d6e6;margin:13px 0;
+}
+.check input{margin-top:3px;accent-color:var(--cyan);width:16px;height:16px;flex-shrink:0}
+
+/* Select */
+select.field{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%235eeaff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:32px;
+}
+
+/* ========== Mobile ========== */
+@media(max-width:760px){
+  .app{padding:10px 10px 24px}
+  .layout{grid-template-columns:1fr}
+  aside{
+    position:static;display:flex;overflow-x:auto;gap:5px;
+    padding:8px;scrollbar-width:none;-ms-overflow-style:none;
+  }
+  aside::-webkit-scrollbar{display:none}
+  .nav-label{display:none}
+  .nav-btn{
+    width:auto;flex:0 0 auto;text-align:center;white-space:nowrap;
+    padding:9px 13px;font-size:11.5px;border-radius:999px;
+  }
+  .grid{gap:11px}
+  .panel{padding:14px}
+  h2{font-size:20px}
+  .hero h3{font-size:21px}
+  .chat-shell{height:min(58vh,520px);min-height:320px}
+  header{padding:8px 10px}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr}
+  .hero{grid-column:auto}
+  .pill{font-size:9.5px;padding:6px 10px}
+  .brand-text h1{font-size:15px;letter-spacing:2.5px}
+  .logo,.logo-wrap{width:44px;height:44px}
+  .logo{border-radius:14px;font-size:19px}
+  .mascot-avatar{width:60px;height:70px}
+  .mascot-head{width:38px;height:30px}
+  .mascot-body{width:30px;height:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .view.active,.message,.btn,.mascot-avatar,.mascot-ring,.mascot-core,.mascot-antenna::after,.mascot-eye{
+    animation:none !important;
+    transition:none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo-wrap">
+      <div class="mascot-orb" aria-hidden="true"></div>
+      <div class="logo">A</div>
+    </div>
+    <div class="brand-text">
+      <h1>AEther</h1>
+      <small>YOUR AI COMPANION</small>
+    </div>
+  </div>
+  <div class="pill" id="topStatus">● LOCAL CORE ONLINE</div>
+</header>
+
+<div class="layout">
+<aside>
+  <div class="nav-label">NAVIGATION</div>
+  <button class="nav-btn active" data-view="dashboard">⌂　Панель</button>
+  <button class="nav-btn" data-view="plans">◇　Плани доступу</button>
+  <button class="nav-btn" data-view="chat">◈　Чат</button>
+  <button class="nav-btn" data-view="aiCore">✧　AI Core</button>
+  <button class="nav-btn" data-view="telegram">➤　Telegram</button>
+  <button class="nav-btn" data-view="friends">♧　Доступ друзів</button>
+  <button class="nav-btn" data-view="personality">✧　Особистість</button>
+  <button class="nav-btn" data-view="memory">◉　Пам'ять взаємодій</button>
+  <button class="nav-btn" data-view="guardian">⛨　Guardian STOP</button>
+  <button class="nav-btn" data-view="terms">▤　Умови</button>
+  <button class="nav-btn" data-view="modules">▦　Модулі</button>
+  <button class="nav-btn" data-view="activity">≋　Активність</button>
+  <button class="nav-btn" data-view="settings">⚙　Налаштування</button>
+</aside>
+
+<main>
+<section class="view active" id="dashboard">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">OVERVIEW / 004</div>
+      <h2>Панель керування</h2>
+    </div>
+    <span class="muted" id="dateNow" style="font-size:11px"></span>
+  </div>
+  <div class="grid">
+    <div class="panel hero">
+      <div class="eyebrow">AETHER CORE · FOUNDATION</div>
+      <h3>Розумний стиль.<br>Чіткі межі.</h3>
+      <p>AEther 0.0.8 — фінальний дизайн локального прототипу: адаптивна манера спілкування, локальна пам'ять взаємодій, правила поваги та незалежна кнопка зупинки.</p>
+      <div class="mascot-slot" aria-hidden="true">
+        <div class="mascot-avatar calm" id="mascotAvatar">
+          <div class="mascot-rings">
+            <div class="mascot-ring r1"></div>
+            <div class="mascot-ring r2"></div>
+          </div>
+          <div class="mascot-head">
+            <div class="mascot-antenna"></div>
+            <div class="mascot-eye"></div>
+            <div class="mascot-eye"></div>
+          </div>
+          <div class="mascot-body">
+            <div class="mascot-arm left"></div>
+            <div class="mascot-arm right"></div>
+            <div class="mascot-core"></div>
+          </div>
+          <div class="mascot-base"></div>
+        </div>
+        <div class="mascot-meta">
+          <strong>AEther Core</strong>
+          <span id="mascotStateLabel">стан: спокійний</span>
+        </div>
+      </div>
+      <div class="stopbar" style="margin-top:14px">
+        <span class="stop-state" id="dashStop">● Асистент активний</span>
+        <button class="btn danger" id="quickStop">STOP</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="metric" id="sessionTime">00:00</div>
+      <div class="metric-label">SESSION TIME</div>
+    </div>
+    <div class="panel">
+      <div class="metric">0.0.8</div>
+      <div class="metric-label">CORE VERSION</div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Стан компонентів</h3>
+      <div class="mini-row"><span>Локальне ядро</span><span class="tag">ONLINE</span></div>
+      <div class="mini-row"><span>Мовна AI-модель</span><span class="muted">Не підключена</span></div>
+      <div class="mini-row"><span>Пам'ять взаємодій</span><span class="tag" id="memoryCount">0 записів</span></div>
+      <div class="mini-row"><span>Згода з умовами</span><span class="tag" id="agreementState">Не підтверджено</span></div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Швидкий доступ</h3>
+      <div class="mini-row"><span>Відкрити чат</span><button class="btn" data-go="chat">Перейти →</button></div>
+      <div class="mini-row"><span>Перевірити правила</span><button class="btn" data-go="terms">Перейти →</button></div>
+      <div class="mini-row"><span>Резервна копія</span><button class="btn" id="exportData">Експорт JSON</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="chat">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">INTERFACE / 004</div>
+      <h2>Чат AEther</h2>
+    </div>
+    <span class="muted" style="font-size:10px">LOCAL DEMO CORE</span>
+  </div>
+  <div class="panel chat-shell">
+    <div class="messages" id="messages">
+      <div class="message bot"><small>AEther</small>Привіт. Я AEther 0.0.8. Поки що це локальне демонстраційне ядро, а не підключена мовна модель. Можемо перевірити мій стиль спілкування або ввести /help.</div>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" autocomplete="off" placeholder="Напиши повідомлення..." aria-label="Повідомлення">
+      <button class="btn primary" type="submit">Надіслати</button>
+    </form>
+  </div>
+  <div class="mini-row">
+    <span class="muted">Стан чату</span>
+    <span id="chatState" class="tag">Відкритий</span>
+  </div>
+  <div class="stopbar" style="margin-top:9px">
+    <button class="btn" id="newChat">Новий чат</button>
+    <button class="btn danger" id="chatStop">STOP</button>
+    <span class="muted" style="font-size:10px">STOP призупиняє відповіді цього прототипу.</span>
+  </div>
+</section>
+
+<section class="view" id="aiCore">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">INTELLIGENCE ARCHITECTURE / 011</div>
+      <h2>AEther AI Core</h2>
+    </div>
+    <span class="muted" style="font-size:10px">FOUNDATION / LOCAL ENGINE</span>
+  </div>
+  <div class="grid">
+    <div class="panel hero">
+      <div class="eyebrow">TASK ORCHESTRATION</div>
+      <h3>Спочатку зрозуміти.<br>Потім діяти.</h3>
+      <p>AI Core аналізує запит, пропонує план і вибирає інструменти з доступного реєстру. Це локальна логіка прототипу — мовна модель та реальне виконання зовнішніх дій ще не підключені.</p>
+      <div class="stopbar">
+        <span class="stop-state" id="coreStatus">● CORE READY</span>
+        <span class="muted" style="font-size:10px">Guardian: <b id="coreGuardian">ACTIVE</b></span>
+      </div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">AI Gateway — підготовка з'єднання</h3>
+      <p class="copy">AEther буде звертатися до мовної моделі через окремий backend. Адреса сервера зберігається локально; API-ключі в HTML не вводяться й не зберігаються.</p>
+      <div class="mini-row"><span>Стан AI Gateway</span><strong id="gatewayStatus">BACKEND НЕ НАЛАШТОВАНО</strong></div>
+      <label class="copy" for="gatewayUrl">Адреса backend-сервера</label>
+      <input class="field" id="gatewayUrl" type="url" inputmode="url" placeholder="https://your-server.example" autocomplete="url" style="margin-top:7px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" id="saveGateway">Зберегти адресу</button>
+        <button class="btn primary" id="checkGateway">Перевірити з'єднання</button>
+      </div>
+      <p class="copy" id="gatewayDetail" style="margin-top:10px">Справжня мовна модель ще не підключена. Перевірка працюватиме після запуску backend із маршрутом /health.</p>
+      <div class="notice" style="margin-top:12px">Не вставляй сюди API-ключ. Для перевірки сервер має відповідати на GET /health та дозволяти запити з локального браузера (CORS).</div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">Нове завдання</h3>
+      <textarea class="field" id="taskInput" rows="3" placeholder="Наприклад: проаналізуй Python-код, знайди помилки та запропонуй виправлення"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn primary" id="analyzeTask">Проаналізувати завдання</button>
+        <button class="btn" id="clearTask">Очистити</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Task Analyzer</h3>
+      <div class="mini-row"><span>Тип завдання</span><strong id="taskType">Очікує запит</strong></div>
+      <div class="mini-row"><span>Складність</span><strong id="taskComplexity">—</strong></div>
+      <div class="mini-row"><span>Ризик</span><strong id="taskRisk">—</strong></div>
+      <div class="mini-row"><span>Режим</span><strong id="taskMode">—</strong></div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Autonomy Manager</h3>
+      <p class="copy">Режим визначає, як AEther поводиться з планом. Guardian STOP завжди має пріоритет.</p>
+      <select class="field" id="autonomyMode" aria-label="Режим автономності">
+        <option value="adaptive">Адаптивний — рекомендовано</option>
+        <option value="guided">Контрольований — підтверджувати кроки</option>
+        <option value="independent">Самостійний — лише безпечні локальні кроки</option>
+      </select>
+      <div class="mini-row"><span>Потрібне підтвердження</span><strong id="approvalState">—</strong></div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Task Planner</h3>
+      <div id="taskPlan" class="copy">Після аналізу тут з'явиться попередній план.</div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Tool Registry</h3>
+      <div id="toolChoices" class="copy">Інструменти будуть підібрані після аналізу.</div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">Decision Transparency</h3>
+      <div id="decisionExplain" class="copy">Тут буде пояснення класифікації та вибору інструментів.</div>
+      <div class="notice" style="margin-top:12px">Важливо: ця версія демонструє планування на основі правил. Вона не виконує код, не читає Telegram, не звертається до інтернету й не має підключеної мовної моделі.</div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="telegram">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">TELEGRAM LAUNCH BRIDGE / 010</div>
+      <h2>Підключення Telegram</h2>
+    </div>
+    <span class="muted" style="font-size:10px">ANDROID APP LAUNCH</span>
+  </div>
+  <div class="grid">
+    <div class="panel hero">
+      <div class="eyebrow">AEther × TELEGRAM</div>
+      <h3>Почни з інструкції.</h3>
+      <p>Цей модуль допоможе відкрити Telegram із AEther. Спершу ознайомся з тим, як працюватиме майбутня інтеграція та які можливості доступні зараз.</p>
+      <button class="btn primary" id="telegramPrepare">Підготувати запуск →</button>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Як користуватися</h3>
+      <div class="mini-row"><span>1. Прочитай інструкцію</span><span class="tag">Зараз</span></div>
+      <div class="mini-row"><span>2. Натисни «Підготувати запуск»</span><span class="tag">Далі</span></div>
+      <div class="mini-row"><span>3. Підтверди відкриття Telegram</span><span class="tag">Далі</span></div>
+      <div class="mini-row"><span>4. Повернися в AEther після роботи</span><span class="tag">Готово</span></div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Що доступно зараз</h3>
+      <div class="mini-row"><span>Відкриття застосунку Telegram</span><span class="tag">Підтримується</span></div>
+      <div class="mini-row"><span>Читання приватних повідомлень</span><span class="muted">Не підключено</span></div>
+      <div class="mini-row"><span>Автоматичне створення відповідей</span><span class="muted">Не підключено</span></div>
+      <div class="mini-row"><span>Відправлення від твого імені</span><span class="muted">Не підключено</span></div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Важливо про приватність</h3>
+      <p class="copy">Поточна версія лише запускає Telegram через системне посилання. Вона не читає листування, не отримує доступ до контактів і нічого не надсилає. Для майбутнього аналізу повідомлень потрібне окреме підключення з чіткими дозволами та твоїм контролем.</p>
+      <div class="notice">Не вставляй у прототип паролі, коди входу або Telegram-сесійні дані. Нікому не передавай код підтвердження.</div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="personality">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">PERSONA ENGINE / 003</div>
+      <h2>Особистість AEther</h2>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3 class="section-title">Адаптивний стиль</h3>
+      <div class="mini-row"><span>Нормальне спілкування</span><span class="tag">Friendly</span></div>
+      <div class="mini-row"><span>Неформальність</span><span class="tag">Casual</span></div>
+      <div class="mini-row"><span>Іронія та сарказм</span><span class="tag">Contextual</span></div>
+      <div class="mini-row"><span>Груба лексика</span><span class="tag">Контекстно</span></div>
+      <p class="copy">Цей прототип демонструє кілька стилів на простих правилах. Він не розуміє контекст так, як повноцінна мовна модель.</p>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Правила характеру</h3>
+      <ul class="copy">
+        <li>Підлаштовувати тон, але не копіювати приниження.</li>
+        <li>Відрізняти критику, жарт і цілеспрямовані образи.</li>
+        <li>Не вдавати, що має справжні людські почуття.</li>
+        <li>Не знижувати якість допомоги через конфлікт.</li>
+        <li>У серйозних ситуаціях відповідати спокійно.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="memory">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">INTERACTION MEMORY / 004</div>
+      <h2>Пам'ять взаємодій</h2>
+    </div>
+    <button class="btn" id="clearMemory">Очистити пам'ять</button>
+  </div>
+  <div class="panel">
+    <p class="copy">Тут зберігається локальна коротка статистика конфліктних епізодів для демонстрації Respect Protocol. Це не оцінка особистості людини. Повідомлення зберігаються окремо лише якщо ввімкнено історію чату.</p>
+    <div class="mini-row"><span>Зафіксовані конфліктні епізоди</span><strong id="incidentCount">0</strong></div>
+    <div class="mini-row"><span>Попередження в поточному чаті</span><strong id="warningCount">0</strong></div>
+    <div class="mini-row"><span>Поточний стан</span><strong id="reputationState">Немає зафіксованих порушень</strong></div>
+    <div id="memoryLog" style="margin-top:12px"><p class="muted" style="font-size:11px">Поки що записів немає.</p></div>
+  </div>
+  <div class="notice" style="margin-top:12px">Майбутня версія має дати користувачу змогу переглядати, виправляти й видаляти збережені висновки. Локальний прототип не надсилає ці дані на сервер.</div>
+</section>
+
+<section class="view" id="guardian">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">GUARDIAN PROTOCOL / 005</div>
+      <h2>Незалежна зупинка</h2>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="stopbar">
+      <div>
+        <div class="eyebrow">EMERGENCY CONTROL</div>
+        <h2 style="font-size:26px;color:var(--danger);margin:4px 0">STOP</h2>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn danger" id="guardianStop">Зупинити AEther</button>
+      <button class="btn" id="resumeAether">Відновити</button>
+    </div>
+    <p class="copy">У цьому вебпрототипі STOP блокує відповіді локального чату, анімацію/таймер сесії та демонстраційні дії. Це не системний аварійний вимикач Android і не може завершити інші програми чи хмарні процеси.</p>
+    <div class="mini-row"><span>Стан</span><strong id="guardianState">ACTIVE</strong></div>
+    <div class="mini-row"><span>Зміни правил Guardian через чат</span><strong>ЗАБОРОНЕНО</strong></div>
+    <div class="mini-row"><span>Автоматичний перезапуск після STOP</span><strong>ВИМКНЕНО</strong></div>
+  </div>
+</section>
+
+<section class="view" id="terms">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">TERMS &amp; AGREEMENT / 006</div>
+      <h2>Умови використання</h2>
+    </div>
+    <span class="muted" style="font-size:10px">DRAFT 0.2</span>
+  </div>
+  <div class="panel terms" id="termsText">
+    <div class="notice">Це проєкт правил для прототипу, а не юридично перевірений документ. Перед публічним запуском потрібні окремі Умови використання та Політика конфіденційності, перевірені відповідно до законодавства ЄС.</div>
+    <h3>1. Призначення сервісу</h3>
+    <p>AEther — програмний AI-помічник для спілкування, навчання, творчості, аналізу та виконання дозволених користувачем завдань. В окремих версіях функції можуть бути обмежені або працювати в демонстраційному режимі.</p>
+    <h3>2. Повага та взаємодія</h3>
+    <ul>
+      <li>Не використовуйте сервіс для переслідування, погроз, приниження чи зловживання функціями.</li>
+      <li>Критика, незгода, емоційність, сленг і дружні жарти самі по собі не є порушенням.</li>
+      <li>AEther може попереджати про повторювану цілеспрямовану образливу поведінку та завершувати конкретну сесію після кількох попереджень.</li>
+      <li>Обмеження мають бути пропорційними, поясненими та доступними для перегляду/оскарження.</li>
+    </ul>
+    <h3>3. Межі AI</h3>
+    <p>AEther може помилятися, неправильно розуміти контекст або створювати неточну інформацію. Він не є людиною, не має підтверджених людських почуттів і не замінює фахову допомогу у важливих питаннях.</p>
+    <h3>4. Приватність і пам'ять</h3>
+    <ul>
+      <li>Користувач має отримувати зрозумілу інформацію про дані, які обробляються, цілі, строки зберігання та способи видалення.</li>
+      <li>Історія повідомлень і короткі висновки про взаємодію мають керуватися окремими налаштуваннями.</li>
+      <li>Не можна використовувати історію взаємодій для прихованого покарання або навмисного погіршення якості відповідей.</li>
+    </ul>
+    <h3>5. Доступ до пристрою</h3>
+    <p>Доступ до Android-функцій надається лише через системні дозволи та зрозумілі дії користувача. Користувач може відкликати дозволи. AI не може самостійно розширювати свої системні права або змінювати Guardian Protocol.</p>
+    <h3>6. Безпека та припинення сесії</h3>
+    <p>У разі повторних порушень правил AEther може попередити користувача та закрити поточний чат. Нова сесія не повинна автоматично означати безстрокове покарання. Користувач має мати спосіб оскаржити помилкове обмеження.</p>
+    <h3>7. Зміни умов</h3>
+    <p>Істотні зміни умов мають бути показані користувачу до набрання чинності. Сервіс повинен зберігати номер і дату редакції, з якою користувач погодився.</p>
+    <h3>8. Контакти та скарги</h3>
+    <p>До публічного запуску власник AEther має вказати реальний спосіб зв'язку для запитів щодо приватності, обмежень і помилок. У цьому локальному прототипі такого каналу ще немає.</p>
+    <div class="notice">Підтвердження нижче лише зберігається в локальному браузері як демонстрація. Воно не створює акаунт і не є юридичною згодою на реальний сервіс.</div>
+    <label class="check"><input type="checkbox" id="termsCheck"> Я ознайомився(-лася) з демонстраційними Умовами використання AEther.</label>
+    <label class="check"><input type="checkbox" id="privacyCheck"> Я ознайомився(-лася) з поясненням щодо приватності та локального зберігання даних.</label>
+    <button class="btn primary" id="acceptTerms">Підтвердити ознайомлення</button>
+    <p class="copy" id="acceptedLabel">Статус: ще не підтверджено.</p>
+  </div>
+</section>
+
+<section class="view" id="modules">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">ARCHITECTURE / 007</div>
+      <h2>Модулі</h2>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel module"><div><strong>Local Core</strong><p>Команди та локальна логіка</p></div><span class="state">ACTIVE</span></div>
+    <div class="panel module"><div><strong>Persona Engine</strong><p>Демонстраційні стилі відповідей</p></div><span class="state">BASIC</span></div>
+    <div class="panel module"><div><strong>Interaction Memory</strong><p>Локальна статистика взаємодій</p></div><span class="state">BASIC</span></div>
+    <div class="panel module"><div><strong>Respect Protocol</strong><p>Попередження та закриття сесії</p></div><span class="state">BASIC</span></div>
+    <div class="panel module"><div><strong>Guardian STOP</strong><p>Зупинка відповідей прототипу</p></div><span class="state">ACTIVE</span></div>
+    <div class="panel module"><div><strong>Telegram Launch Bridge</strong><p>Запуск Telegram через Android deep link</p></div><span class="state">BASIC</span></div>
+    <div class="panel module"><div><strong>Cloud AI / Android Message Bridge</strong><p>Читання повідомлень та AI-відповіді ще не підключені</p></div><span class="state" style="color:var(--muted)">PLANNED</span></div>
+  </div>
+</section>
+
+<section class="view" id="activity">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">SYSTEM LOG / 008</div>
+      <h2>Активність</h2>
+    </div>
+    <button class="btn" id="clearLog">Очистити</button>
+  </div>
+  <div class="panel" id="activityLog">
+    <div class="log-item"><strong>Запущено AEther 0.0.8</strong><br>Локальне ядро готове.</div>
+  </div>
+</section>
+
+<section class="view" id="settings">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">CONFIGURATION / 009</div>
+      <h2>Налаштування</h2>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="setting">
+      <div><strong>Зберігати історію чату</strong><div class="muted">Локально в цьому браузері</div></div>
+      <input type="checkbox" id="historySetting" checked>
+    </div>
+    <div class="setting">
+      <div><strong>Зберігати пам'ять взаємодій</strong><div class="muted">Локальні підсумкові записи</div></div>
+      <input type="checkbox" id="memorySetting" checked>
+    </div>
+    <div class="setting">
+      <div><strong>Ненормативна лексика</strong><div class="muted">Дозволити помірне віддзеркалення стилю в демо</div></div>
+      <input type="checkbox" id="profanitySetting" checked>
+    </div>
+    <div class="setting">
+      <div><strong>Версія</strong><span class="tag">0.0.8</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px">
+      <button class="btn" id="exportData2">Експорт даних</button>
+      <button class="btn danger" id="resetButton">Скинути локальні дані</button>
+    </div>
+  </div>
+  <div class="notice" style="margin-top:12px">Усі дані цього прототипу зберігаються локально в сховищі браузера на цьому пристрої. Не вводь сюди паролі, приватні ключі або конфіденційні повідомлення.</div>
+</section>
+
+<section class="view" id="friends">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">INVITATION SYSTEM / 006</div>
+      <h2>Доступ друзів</h2>
+    </div>
+    <span class="tag">FOUNDATION</span>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Підключення сервера</h3>
+    <p class="copy">Керування запрошеннями працює через захищений Backend. Адреса сервера береться з налаштувань, а адміністративний токен використовується лише в поточній вкладці й не зберігається.</p>
+    <label class="copy" for="friendAdminToken">Адміністративний токен</label>
+    <input class="field" id="friendAdminToken" type="password" autocomplete="off" placeholder="Введи токен адміністратора" style="margin-top:7px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" id="friendLoad">Перевірити та завантажити запрошення</button>
+      <button class="btn" id="friendClearToken">Очистити токен</button>
+    </div>
+    <div class="mini-row"><span>Стан системи запрошень</span><strong id="friendApiStatus">BACKEND НЕ ПЕРЕВІРЕНО</strong></div>
+    <p class="copy" id="friendApiMessage">Спочатку налаштуй адресу Backend у розділі AI Core / Gateway.</p>
+  </div>
+  <div class="grid" style="margin-top:13px">
+    <div class="panel">
+      <h3 class="section-title">Створити запрошення</h3>
+      <label class="copy" for="friendInviteHours">Термін дії (години)</label>
+      <input class="field" id="friendInviteHours" type="number" min="1" max="168" value="24" style="margin-top:7px">
+      <button class="btn primary" id="friendCreate" style="margin-top:10px">Створити одноразове посилання</button>
+      <div id="friendNewInvite" class="copy" style="margin-top:12px;overflow-wrap:anywhere">Посилання з'явиться тут після успішного створення.</div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Правила запрошень</h3>
+      <div class="mini-row"><span>Використання</span><span class="tag">ОДИН РАЗ</span></div>
+      <div class="mini-row"><span>Стандартний термін</span><strong>24 години</strong></div>
+      <div class="mini-row"><span>Максимальний термін</span><strong>168 годин</strong></div>
+      <div class="mini-row"><span>Відкриття посилання</span><strong>Не витрачає запрошення</strong></div>
+      <div class="mini-row"><span>Повторне використання</span><strong>Заборонено</strong></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:13px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h3 class="section-title" style="margin:0">Список запрошень</h3>
+      <button class="btn" id="friendRefresh">Оновити список</button>
+    </div>
+    <div id="friendInviteList" class="copy" style="margin-top:12px">Поки що список не завантажено.</div>
+  </div>
+  <div class="notice" style="margin-top:13px">Важливо: це фундамент системи запрошень. Після розгортання Backend можна створювати, переглядати та відкликати запрошення. Повне підключення авторизації до чатів, пам'яті та окремих даних кожного акаунта є наступним етапом — ця локальна демоверсія поки не забезпечує ізоляцію акаунтів.</div>
+</section>
+
+
+<section class="view" id="plans">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">ACCESS TIERS / 0.0.8</div>
+      <h2>Плани доступу</h2>
+    </div>
+    <span class="tag">PREVIEW</span>
+  </div>
+  <div class="panel hero">
+    <div class="eyebrow">AEther ACCESS MODEL</div>
+    <h3>Два рівні доступу.<br>Один простір для роботи.</h3>
+    <p>Тут показано заплановану модель Free та Premium. Це попередній перегляд, а не активна система тарифів або оплати.</p>
+  </div>
+  <div class="plans-grid">
+    <article class="plan-card">
+      <h3>Free</h3>
+      <div class="plan-price">65</div>
+      <div class="plan-limit">запитів на день — запланований ліміт</div>
+      <ul>
+        <li>Базовий доступ до AEther</li>
+        <li>Щоденний ліміт: 65 запитів</li>
+        <li>Особисті налаштування та історія — після підключення акаунтів</li>
+      </ul>
+      <span class="plan-state">Базовий план · preview</span>
+    </article>
+    <article class="plan-card premium">
+      <h3>Premium</h3>
+      <div class="plan-price">150</div>
+      <div class="plan-limit">запитів на день — запланований ліміт</div>
+      <ul>
+        <li>Розширений рівень доступу AEther</li>
+        <li>Щоденний ліміт: 150 запитів</li>
+        <li>Додаткові Premium-можливості визначатимуться окремо</li>
+      </ul>
+      <span class="plan-state">Розробляється · preview</span>
+    </article>
+  </div>
+  <div class="notice" style="margin-top:14px">
+    Важливо: у версії 0.0.8 ці ліміти лише показані в інтерфейсі. Реальний AI, підрахунок запитів, перемикання тарифів та оплата ще не підключені. Після досягнення ліміту система поки не блокує запити.
+  </div>
+</section>
+
+</main>
+</div>
+<footer>AEther 0.0.8 • PERSONAL DIGITAL ECOSYSTEM • WEB PROTOTYPE</footer>
+</div>
+
+<div class="modal-backdrop" id="welcomeModal">
+  <div class="modal">
+    <div class="eyebrow">FIRST RUN / DEMO AGREEMENT</div>
+    <h2>Перед початком</h2>
+    <p class="copy">Ознайомся з демонстраційними умовами та поясненням приватності. Це локальний прототип: реєстрації, облікового запису й юридично чинної згоди тут немає.</p>
+    <label class="check"><input type="checkbox" id="welcomeTerms"> Я ознайомився(-лася) з умовами використання.</label>
+    <label class="check"><input type="checkbox" id="welcomePrivacy"> Я розумію, що дані зберігаються в браузері цього пристрою.</label>
+    <button class="btn primary" id="welcomeAccept" disabled>Продовжити</button>
+    <button class="btn" id="welcomeRead">Спочатку переглянути умови</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="telegramModal">
+  <div class="modal">
+    <div class="eyebrow">TELEGRAM LAUNCH / CONFIRMATION</div>
+    <h2>Відкрити Telegram?</h2>
+    <p class="copy">AEther спробує передати команду Android і відкрити встановлений застосунок Telegram. Сам Telegram відкриється окремо від цього сайту.</p>
+    <div class="notice">Це лише запуск застосунку. Зв’язок із повідомленнями та AI-відповідями ще не налаштований.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <a class="btn primary" id="telegramDeepLink" href="tg://">Відкрити Telegram</a>
+      <a class="btn" href="https://t.me/" target="_blank" rel="noopener">Відкрити вебверсію</a>
+      <button class="btn" id="telegramCancel">Скасувати</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), KEY='aether-002-state';
+const defaults={history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:''};
+let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
+let start=Date.now(),timer=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Не вдалося зберегти локальні дані')}}
+function log(msg){const el=document.createElement('div');el.className='log-item';const strong=document.createElement('strong');strong.textContent=msg;el.append(strong,document.createElement('br'),document.createTextNode(new Date().toLocaleTimeString('uk-UA')));$('activityLog').prepend(el)}
+function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));log('Відкрито розділ: '+name)}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('telegramPrepare').addEventListener('click',()=>{$('telegramModal').classList.add('show');log('Підготовлено запуск Telegram')});$('telegramCancel').addEventListener('click',()=>{$('telegramModal').classList.remove('show')});$('telegramDeepLink').addEventListener('click',()=>{log('Надіслано запит на відкриття Telegram');$('telegramModal').classList.remove('show')});$('telegramModal').addEventListener('click',e=>{if(e.target===$('telegramModal'))$('telegramModal').classList.remove('show')});
+function addMessage(text,who){const el=document.createElement('div');el.className='message '+who;const small=document.createElement('small');small.textContent=who==='user'?'YOU':'AEther';el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
+function refresh(){ $('incidentCount').textContent=s.incidents.length;$('warningCount').textContent=s.warnings;$('memoryCount').textContent=s.incidents.length+' записів';$('agreementState').textContent=s.accepted?'Підтверджено':'Не підтверджено';$('guardianState').textContent=s.stopped?'STOPPED':'ACTIVE';$('dashStop').textContent=s.stopped?'● AEther зупинено':'● Асистент активний';$('dashStop').className='stop-state'+(s.stopped?' stopped':'');$('chatState').textContent=s.chatClosed?'Закритий':(s.stopped?'Призупинений':'Відкритий');$('reputationState').textContent=s.incidents.length?'Є записи про конфліктні епізоди':'Немає зафіксованих порушень';$('acceptedLabel').textContent=s.accepted?'Статус: ознайомлення підтверджено локально ('+new Date(s.acceptedAt).toLocaleString('uk-UA')+').':'Статус: ще не підтверджено.';$('topStatus').textContent=s.stopped?'● GUARDIAN STOP':'● LOCAL CORE ONLINE';$('chatInput').disabled=s.stopped||s.chatClosed;$('chatForm').querySelector('button').disabled=s.stopped||s.chatClosed}
+function recordIncident(text){if(!s.saveMemory)return;s.incidents.push({at:Date.now(),type:'повторна образлива поведінка',sample:text.slice(0,90)});s.incidents=s.incidents.slice(-100);save();refresh();renderMemory()}
+function renderMemory(){const box=$('memoryLog');box.innerHTML='';if(!s.incidents.length){const p=document.createElement('p');p.className='muted';p.style.fontSize='11px';p.textContent='Поки що записів немає.';box.append(p);return} [...s.incidents].reverse().forEach(x=>{const d=document.createElement('div');d.className='log-item';const b=document.createElement('strong');b.textContent=x.type;d.append(b,document.createElement('br'),document.createTextNode(new Date(x.at).toLocaleString('uk-UA')+' — '+x.sample));box.append(d)})}
+const insultWords=['тупий бот','дебіл','ідіот','нікчема','кончений','заткнись','ти придурок','тупа машина'];
+function isTargetedInsult(t){const q=t.toLowerCase();return insultWords.some(w=>q.includes(w))&&(/\b(ти|тебе|тобі|твої|бот|aether|шi|ші)\b/i.test(q))}
+function isCriticism(t){const q=t.toLowerCase();return /(помилк|неправильн|не працю|погано виконав|не те зробив|не згод|неправда|перероби)/i.test(q)}
+function response(t){const q=t.toLowerCase().trim();if(/^\/help$/.test(q))return 'Команди: /help, /status, /time, /about, /clear. Спробуй також звичайне повідомлення — мої відповіді поки демонстраційні.';if(q==='/status')return 'AEther 0.0.8\nЛокальне ядро: ONLINE\nМовна модель: НЕ ПІДКЛЮЧЕНА\nGuardian: '+(s.stopped?'STOPPED':'ACTIVE')+'\nRespect Protocol: BASIC';if(q==='/time')return 'Час пристрою: '+new Date().toLocaleString('uk-UA');if(q==='/about')return 'Я AEther 0.0.8 — локальний прототип із демонстраційним Personality Engine, Interaction Memory та Guardian STOP. Я ще не є повноцінною мовною моделлю.';if(q==='/clear'){ $('messages').innerHTML='';return 'Видима історія чату очищена. Пам’ять взаємодій не змінена.'}if(/привіт|вітаю|добр(ий|ого) день/i.test(q))return 'Привіт! Радий продовжити роботу над AEther. Що сьогодні перевіримо?';if(/як справи|як ти/.test(q))return 'Усі локальні компоненти працюють. Я готовий до тестування.';if(isCriticism(t))return 'Дякую за конкретний відгук. Розкажи, що саме потрібно виправити — я спробую допомогти. Критика роботи не є порушенням.';if(/дурня|фігня|чорт|блін|бля/i.test(q)&&s.profanity)return 'Так, ситуація справді дратує. Давай розберемо цю фігню по кроках.';if(isTargetedInsult(t))return 'Бачу, що це вже особиста образа. Давай без цього — сформулюй, що саме не так, і я відповім по суті.';if(/дякую|спасибі/.test(q))return 'Будь ласка! Якщо буде ще завдання — розберемо.';if(q.includes('aether'))return 'AEther розвивається поступово. Зараз це версія 1.0 із локальними демонстраційними модулями та запуском Telegram.';return 'Я поки працюю на простому локальному наборі правил, тому не можу повноцінно зрозуміти довільний текст. Введи /help або перевір Personality Engine.'}
+function send(text){if(s.stopped||s.chatClosed)return;addMessage(text,'user');let reply='';if(isTargetedInsult(text)&&!isCriticism(text)){s.warnings++;recordIncident(text);if(s.warnings===1)reply='Перше попередження: давай без особистих образ. Критикувати мою роботу можна — краще поясни, що саме не так.';else if(s.warnings===2)reply='Друге попередження. Якщо особисті образи продовжаться, я завершу цю сесію. Конструктивна критика залишається дозволеною.';else{reply='Сесію завершено через повторні особисті образи після попереджень. Ти можеш почати новий чат. Я не знижував якість відповідей і не блокую доступ до AEther.';s.chatClosed=true;log('Поточну сесію завершено після попереджень')}}else{reply=response(text)}addMessage(reply,'bot');if(s.saveHistory){s.history.push({text,reply,at:Date.now()});s.history=s.history.slice(-100)}save();refresh();log('Нове повідомлення в чаті')}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatInput').value.trim();if(!v)return;$('chatInput').value='';send(v)});
+function stop(){s.stopped=true;save();refresh();if($('coreStatus'))$('coreStatus').textContent='● BLOCKED BY GUARDIAN';if($('coreGuardian'))$('coreGuardian').textContent='STOPPED';log('Guardian STOP активовано')}function resume(){s.stopped=false;save();refresh();if($('coreStatus'))$('coreStatus').textContent='● CORE READY';if($('coreGuardian'))$('coreGuardian').textContent='ACTIVE';log('Роботу локального чату відновлено')}
+$('quickStop').onclick=stop;$('chatStop').onclick=stop;$('guardianStop').onclick=stop;$('resumeAether').onclick=resume;
+$('newChat').onclick=()=>{if(s.stopped){alert('Спочатку віднови роботу через Guardian.');return}s.chatClosed=false;s.warnings=0;$('messages').innerHTML='';addMessage('Нову сесію розпочато. Я враховую попередження як локальну статистику, але починаю діалог без покарання.','bot');save();refresh();log('Створено новий чат')};
+$('clearMemory').onclick=()=>{if(!confirm('Очистити локальну пам’ять взаємодій?'))return;s.incidents=[];s.warnings=0;save();refresh();renderMemory();log('Пам’ять взаємодій очищено')};$('clearLog').onclick=()=>{$('activityLog').innerHTML='';log('Журнал очищено')};
+function accept(){if(!$('termsCheck').checked||!$('privacyCheck').checked)return;s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();refresh();log('Підтверджено ознайомлення з умовами')}$('acceptTerms').onclick=accept;
+function welcomeCheck(){$('welcomeAccept').disabled=!$('welcomeTerms').checked||!$('welcomePrivacy').checked}$('welcomeTerms').onchange=welcomeCheck;$('welcomePrivacy').onchange=welcomeCheck;$('welcomeAccept').onclick=()=>{s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();$('welcomeModal').classList.remove('show');refresh();log('Підтверджено ознайомлення з умовами')};$('welcomeRead').onclick=()=>{ $('welcomeModal').classList.remove('show');show('terms')};
+
+// AEther 0.0.6 — Friends Access API client (admin token is memory-only).
+let friendInvitesCache = [];
+function friendBackendUrl(){
+  const raw = (s.backendUrl || $('gatewayUrl')?.value || '').trim();
+  return raw.replace(/\/+$/,'');
+}
+function friendAdminHeaders(){
+  const token = $('friendAdminToken').value.trim();
+  if(!token) throw new Error('Введи адміністративний токен.');
+  return {'Content-Type':'application/json','X-Admin-Token':token};
+}
+function friendStatus(message, ok=false){
+  $('friendApiStatus').textContent = ok ? 'ПІДКЛЮЧЕНО' : 'ПОТРІБНА ПЕРЕВІРКА';
+  $('friendApiStatus').style.color = ok ? 'var(--good)' : 'var(--warn)';
+  $('friendApiMessage').textContent = message;
+}
+async function friendRequest(path, options={}){
+  const base = friendBackendUrl();
+  if(!base) throw new Error('Спочатку збережи адресу Backend у налаштуваннях AI Gateway.');
+  const response = await fetch(base + path, { ...options, headers: {...(options.headers||{})} });
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error || ('HTTP '+response.status));
+  return data;
+}
+async function friendLoadInvites(){
+  try{
+    const data = await friendRequest('/api/admin/invites',{headers:friendAdminHeaders()});
+    friendInvitesCache = Array.isArray(data.invites) ? data.invites : [];
+    friendStatus('Backend відповідає. Завантажено запрошень: '+friendInvitesCache.length,true);
+    friendRenderInvites();
+    log('Список запрошень завантажено');
+  }catch(e){ friendStatus(e.message,false); }
+}
+function friendRenderInvites(){
+  const box=$('friendInviteList'); box.innerHTML='';
+  if(!friendInvitesCache.length){box.textContent='Активних або використаних запрошень не знайдено.';return;}
+  friendInvitesCache.forEach(inv=>{
+    const row=document.createElement('div'); row.className='mini-row';
+    const info=document.createElement('div');
+    const strong=document.createElement('strong'); strong.textContent=inv.status+' · '+new Date(inv.createdAt).toLocaleString();
+    const sub=document.createElement('div'); sub.className='copy'; sub.textContent='Діє до: '+new Date(inv.expiresAt).toLocaleString()+' · Використано: '+(inv.usedAt?new Date(inv.usedAt).toLocaleString():'ні');
+    info.append(strong,sub); row.append(info);
+    if(inv.status==='active'){
+      const btn=document.createElement('button'); btn.className='btn danger'; btn.textContent='Відкликати';
+      btn.onclick=async()=>{try{await friendRequest('/api/admin/invites/'+encodeURIComponent(inv.id),{method:'DELETE',headers:friendAdminHeaders()});await friendLoadInvites()}catch(e){friendStatus(e.message,false)}};
+      row.append(btn);
+    }
+    box.append(row);
+  });
+}
+$('friendLoad').onclick=friendLoadInvites;
+$('friendRefresh').onclick=friendLoadInvites;
+$('friendClearToken').onclick=()=>{$('friendAdminToken').value='';friendStatus('Адміністративний токен очищено з цієї вкладки.',false)};
+$('friendCreate').onclick=async()=>{
+  try{
+    const hours=Number($('friendInviteHours').value||24);
+    if(!Number.isInteger(hours)||hours<1||hours>168) throw new Error('Термін має бути від 1 до 168 годин.');
+    const data=await friendRequest('/api/admin/invites',{method:'POST',headers:friendAdminHeaders(),body:JSON.stringify({expiresInHours:hours})});
+    const box=$('friendNewInvite'); box.innerHTML='';
+    const p=document.createElement('p'); p.textContent='Одноразове посилання (скопіюй і надішли другу):'; box.append(p);
+    const a=document.createElement('a'); a.href=data.inviteUrl; a.textContent=data.inviteUrl; a.target='_blank'; a.rel='noopener'; box.append(a);
+    const copy=document.createElement('button'); copy.className='btn'; copy.textContent='Скопіювати';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(data.inviteUrl);copy.textContent='Скопійовано'}catch(e){copy.textContent='Скопіюй посилання вручну'}};
+    box.append(document.createElement('br'),copy);
+    friendStatus('Запрошення створено. Воно буде використане лише після успішної реєстрації.',true);
+    await friendLoadInvites();
+  }catch(e){friendStatus(e.message,false)}
+};
+
+function exportData(){const blob=new Blob([JSON.stringify({version:'0.0.8',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AEther-0.0.8-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
+$('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
+$('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AEther 0.0.8?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
+$('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
+
+// AEther AI Core Foundation 0.0.5 — rule-based planning scaffold, not an LLM.
+const coreTools = [
+ {id:'text-analyzer',name:'Text Analyzer',tags:['text','analysis','summary','translate','explain'],risk:'low',desc:'Аналіз тексту та структури запиту'},
+ {id:'code-analyzer',name:'Code Analyzer',tags:['code','python','javascript','html','bug','error','код','помил'],risk:'low',desc:'Статичний огляд коду (без запуску)'},
+ {id:'planner',name:'Task Planner',tags:['plan','steps','project','план','проєкт','завдан'],risk:'low',desc:'Побудова послідовності кроків'},
+ {id:'calculator',name:'Calculator',tags:['calculate','math','числ','обчисл','відсот'],risk:'low',desc:'Математичні обчислення (поки лише вибір інструмента)'},
+ {id:'telegram-bridge',name:'Telegram Bridge',tags:['telegram','телеграм','message','повідом'],risk:'medium',desc:'Майбутній міст для роботи з повідомленнями; зараз не підключений'},
+ {id:'web-research',name:'Web Research',tags:['search','research','latest','знайди','пошук','актуаль'],risk:'medium',desc:'Майбутній пошук; зараз мережеві запити не виконуються'},
+ {id:'file-inspector',name:'File Inspector',tags:['file','document','файл','документ','pdf'],risk:'medium',desc:'Майбутній аналіз файлів; доступу до файлів немає'}
+];
+let lastCoreAnalysis=null;
+function analyzeCoreTask(raw){
+ const q=raw.toLowerCase();
+ const matches=coreTools.filter(t=>t.tags.some(tag=>q.includes(tag)));
+ const chosen=matches.length?matches:[coreTools[0],coreTools[2]];
+ const highRisk=/(send|відправ|надішл|delete|видал|purchase|куп|payment|оплат|publish|опублікуй|run this|виконай код)/i.test(q);
+ const external=chosen.some(t=>t.risk==='medium')||highRisk;
+ const complex=raw.trim().length>150||/(and then|після цього|а потім|кілька|комплекс|повний|створи.*і)/i.test(q);
+ const type=chosen.some(t=>t.id==='code-analyzer')?'Робота з кодом':
+  chosen.some(t=>t.id==='telegram-bridge')?'Комунікація / Telegram':
+  chosen.some(t=>t.id==='web-research')?'Пошук інформації':
+  chosen.some(t=>t.id==='file-inspector')?'Робота з файлами':
+  chosen.some(t=>t.id==='calculator')?'Обчислення':
+  chosen.some(t=>t.id==='planner')?'Планування':'Текст / аналіз';
+ const mode=$('autonomyMode').value;
+ const approval=highRisk||external||mode==='guided';
+ const steps=['Уточнити мету та очікуваний результат','Визначити потрібні інструменти й доступні можливості','Виконати лише дозволені кроки','Перевірити результат і повідомити про обмеження'];
+ if(complex)steps.splice(1,0,'Розбити завдання на менші підзавдання');
+ if(approval)steps.push('Отримати підтвердження перед будь-якою зовнішньою або важливою дією');
+ return {type,complex,highRisk,external,chosen,steps,approval,mode};
+}
+function renderCoreAnalysis(a,raw){
+ $('taskType').textContent=a.type;
+ $('taskComplexity').textContent=a.complex?'Підвищена':'Звичайна';
+ $('taskRisk').textContent=a.highRisk?'Підвищений — потрібен контроль':(a.external?'Помірний':'Низький');
+ $('taskMode').textContent=a.mode==='adaptive'?'Адаптивний':a.mode==='guided'?'Контрольований':'Самостійний';
+ $('approvalState').textContent=a.approval?'Так':'Не потрібне для плану';
+ $('taskPlan').innerHTML='';
+ const ol=document.createElement('ol');ol.style.paddingLeft='20px';
+ a.steps.forEach(step=>{const li=document.createElement('li');li.style.margin='7px 0';li.textContent=step;ol.append(li)});
+ $('taskPlan').append(ol);
+ $('toolChoices').innerHTML='';
+ a.chosen.forEach(t=>{const d=document.createElement('div');d.className='mini-row';const left=document.createElement('span');left.textContent=t.name+' — '+t.desc;const right=document.createElement('strong');right.textContent=t.risk.toUpperCase();right.style.color=t.risk==='low'?'var(--good)':'var(--warn)';d.append(left,right);$('toolChoices').append(d)});
+ const reasons=[];
+ reasons.push('Класифікація визначена локальними ключовими словами, а не мовною моделлю.');
+ reasons.push('Інструменти підібрані за збігами між запитом і тегами реєстру.');
+ if(a.approval)reasons.push('Підтвердження позначене як потрібне через режим автономності або потенційно зовнішню/важливу дію.');
+ else reasons.push('За поточними правилами запит не вимагає окремого підтвердження на етапі планування.');
+ reasons.push('Жоден інструмент фактично не запускався.');
+ $('decisionExplain').textContent=reasons.join(' ');
+ lastCoreAnalysis=a;
+ log('AI Core: проаналізовано завдання ('+a.type+')');
+}
+$('analyzeTask').addEventListener('click',()=>{
+ if(s.stopped){$('coreStatus').textContent='● BLOCKED BY GUARDIAN';$('coreGuardian').textContent='STOPPED';return}
+ const raw=$('taskInput').value.trim();
+ if(!raw){$('taskInput').focus();$('decisionExplain').textContent='Спочатку введи завдання.';return}
+ const a=analyzeCoreTask(raw);renderCoreAnalysis(a,raw);$('coreStatus').textContent='● ANALYSIS READY';
+});
+$('clearTask').addEventListener('click',()=>{
+ $('taskInput').value='';['taskType','taskComplexity','taskRisk','taskMode','approvalState'].forEach((id,i)=>$(id).textContent=['Очікує запит','—','—','—','—'][i]);
+ $('taskPlan').textContent='Після аналізу тут з’явиться попередній план.';
+ $('toolChoices').textContent='Інструменти будуть підібрані після аналізу.';
+ $('decisionExplain').textContent='Тут буде пояснення класифікації та вибору інструментів.';
+ $('coreStatus').textContent='● CORE READY';lastCoreAnalysis=null;
+});
+$('autonomyMode').addEventListener('change',()=>{
+ if(lastCoreAnalysis){const a=analyzeCoreTask($('taskInput').value);renderCoreAnalysis(a,$('taskInput').value)}
+ log('AI Core: змінено режим автономності');
+});
+
+
+// AI Gateway connection check: verifies only the user's backend /health endpoint.
+const gatewayUrlInput=$('gatewayUrl');
+const gatewayStatus=$('gatewayStatus');
+const gatewayDetail=$('gatewayDetail');
+if(gatewayUrlInput) gatewayUrlInput.value=s.backendUrl||'';
+function setGatewayState(label,detail,color){
+ gatewayStatus.textContent=label;
+ gatewayStatus.style.color=color||'var(--muted)';
+ gatewayDetail.textContent=detail;
+}
+function normalizeGatewayUrl(raw){
+ const u=new URL(raw);
+ if(!['http:','https:'].includes(u.protocol)) throw new Error('Дозволені лише адреси http:// або https://.');
+ if(u.username||u.password) throw new Error('Адреса не повинна містити логін або пароль.');
+ return u.origin+u.pathname.replace(/\/$/,'');
+}
+$('saveGateway').addEventListener('click',()=>{
+ try{
+  const raw=gatewayUrlInput.value.trim();
+  if(!raw){s.backendUrl='';save();setGatewayState('BACKEND НЕ НАЛАШТОВАНО','Адресу видалено. Сервер поки не підключений.');log('AI Gateway: адресу backend очищено');return}
+  s.backendUrl=normalizeGatewayUrl(raw);gatewayUrlInput.value=s.backendUrl;save();
+  setGatewayState('АДРЕСУ ЗБЕРЕЖЕНО','Адресу збережено локально. Це ще не означає, що сервер доступний.');
+  log('AI Gateway: адресу backend збережено');
+ }catch(err){setGatewayState('ПОМИЛКА АДРЕСИ',err.message,'var(--danger)')}
+});
+$('checkGateway').addEventListener('click',async()=>{
+ let base='';
+ try{
+  const raw=gatewayUrlInput.value.trim()||s.backendUrl||'';
+  if(!raw){setGatewayState('BACKEND НЕ НАЛАШТОВАНО','Спочатку введи адресу свого backend-сервера.');return}
+  base=normalizeGatewayUrl(raw);s.backendUrl=base;gatewayUrlInput.value=base;save();
+ }catch(err){setGatewayState('ПОМИЛКА АДРЕСИ',err.message,'var(--danger)');return}
+ const button=$('checkGateway');button.disabled=true;setGatewayState('ПЕРЕВІРКА…','Надсилаю GET-запит до '+base+'/health');
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch(base+'/health',{method:'GET',headers:{'Accept':'application/json'},cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+  if(!response.ok) throw new Error('Сервер відповів HTTP '+response.status+'.');
+  let data=null;try{data=await response.json()}catch(_){}
+  setGatewayState('BACKEND ДОСТУПНИЙ','Сервер відповів успішно на /health. Це підтверджує доступність backend, але не підключення мовної моделі.', 'var(--good)');
+  log('AI Gateway: backend відповів на /health');
+ }catch(err){
+  const detail=err.name==='AbortError'?'Час очікування минув.':(err instanceof TypeError?'Не вдалося отримати відповідь. Перевір адресу, сервер і CORS.':err.message);
+  setGatewayState('З’ЄДНАННЯ НЕ ПІДТВЕРДЖЕНО',detail,'var(--danger)');
+  log('AI Gateway: перевірка з’єднання не пройшла');
+ }finally{clearTimeout(timeout);button.disabled=false}
+});
+if(s.backendUrl){setGatewayState('АДРЕСУ ЗБЕРЕЖЕНО','Backend ще не перевірявся в цій сесії. Натисни «Перевірити з’єднання».')}
+
+refresh();renderMemory();if(!s.accepted)$('welcomeModal').classList.add('show');save();
+})();
+</script>
+</body>
+</html>
