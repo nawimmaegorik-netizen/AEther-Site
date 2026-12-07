@@ -1400,7 +1400,11 @@ $('setupContinue').addEventListener('click',async()=>{
  }catch(error){$('setupAiStatus').textContent='Не вдалося зберегти налаштування: '+error.message;$('setupAiStatus').style.color='var(--danger)'}
  finally{button.disabled=false}
 });
-$('logoutButton').addEventListener('click',()=>{
+$('logoutButton').addEventListener('click',async()=>{
+ if(window.AetherLocalAI&&accessToken){
+  try{await fetch(backendBase()+'/api/compute/node/pause',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},body:JSON.stringify({installationId:computeNodeInstallationId()})})}catch(_){}
+  window.AetherLocalAI.stopComputeNode();
+ }
  sessionStorage.removeItem('aether_access_token');accessToken='';currentUser=null;currentChatId=null;
  $('aetherApp').style.display='none';$('authGate').style.display='flex';authMode('login');authMessage('Вихід виконано.');
 });
