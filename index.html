@@ -1454,7 +1454,7 @@ async function send(text){
    const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId,language:s.language||'auto'})});
    currentChatId=data.chatId;currentChatKind='cloud';addMessage(data.reply,'bot');
    if(data.usage)$('usageInfo').textContent='Залишилось сьогодні: '+data.usage.remaining+' / '+data.usage.limit;
-   if($('activeChatTitle').textContent==='Новий чат')$('activeChatTitle').textContent=text.replace(/\\s+/g,' ').slice(0,42);
+   if($('activeChatTitle').textContent==='Новий чат')$('activeChatTitle').textContent=text.replace(/\s+/g,' ').slice(0,42);
    await loadChats();
   }
  }catch(error){addMessage('Не вдалося отримати відповідь: '+error.message,'bot')}
@@ -1563,14 +1563,14 @@ function ensureLocalChat(){
 }
 function saveLocalMessage(chat,role,content){
  chat.messages.push({role,content,createdAt:Date.now()});
- if(role==='user'&&chat.title==='Новий чат')chat.title=String(content).replace(/\\s+/g,' ').slice(0,42);
+ if(role==='user'&&chat.title==='Новий чат')chat.title=String(content).replace(/\s+/g,' ').slice(0,42);
  chat.updatedAt=Date.now();persistLocalChats();
 }
 async function renameChat(kind,id,row,title){
  const input=document.createElement('input');input.className='chat-rename-input';input.maxLength=72;input.value=title;
  const main=row.querySelector('.chat-item-main');main.replaceWith(input);input.focus();input.select();
  let finished=false;
- const finish=async(save)=>{if(finished)return;finished=true;const value=input.value.trim().replace(/\\s+/g,' ').slice(0,72);if(!save||!value){await loadChats();return}
+ const finish=async(save)=>{if(finished)return;finished=true;const value=input.value.trim().replace(/\s+/g,' ').slice(0,72);if(!save||!value){await loadChats();return}
   try{if(kind==='local'){const chat=localChats.find(item=>item.id===id);if(chat){chat.title=value;chat.updatedAt=Date.now();persistLocalChats()}}
    else await api('/api/ai/chats/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({title:value})});
    if(currentChatKind===kind&&currentChatId===id)$('activeChatTitle').textContent=value;await loadChats();
