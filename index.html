@@ -1575,6 +1575,7 @@ async function setComputeNodeEnabled(enabled){
    toggle.checked=false;return;
   }
   if(!confirm('Дозволити цьому телефону обробляти повідомлення Telegram для інших користувачів AEther? Їхні повідомлення та короткий контекст будуть передані на цей телефон для локальної обробки. Модель працює у фоні з постійним сповіщенням.')){toggle.checked=false;return}
+  if(window.AetherLocalAI.requestNodeNotificationPermission&&!window.AetherLocalAI.requestNodeNotificationPermission()){alert('Дозволь сповіщення Android, потім увімкни AI-вузол ще раз.');toggle.checked=false;return}
   toggle.disabled=true;if(status)status.textContent='РЕЄСТРАЦІЯ…';
   try{
    const response=await fetch(backendBase()+'/api/compute/node/register',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},body:JSON.stringify({installationId,modelId:local.modelId})});
