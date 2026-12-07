@@ -1639,6 +1639,10 @@ async function refreshComputeNodePanel(){
    $('computeNodeReward').textContent='Premium за участь уже нараховано. Діє до: '+until.toLocaleString();
   }else if(data.rewardAvailable){
    $('computeNodeReward').textContent='Перша нагорода ще доступна: 7 днів Premium після 30 хвилин онлайн і щонайменше одного виконаного завдання.';
+  }else if(data.rewardStatus==='already_premium'){
+   $('computeNodeReward').textContent='У цього акаунта вже є Premium. Додаткова нагорода за вузол не нараховується.';
+  }else if(data.rewardStatus==='admin'){
+   $('computeNodeReward').textContent='Для адміністратора нагорода Premium не потрібна.';
   }else{
    $('computeNodeReward').textContent='Одноразову нагороду для цього акаунта вже використано.';
   }
