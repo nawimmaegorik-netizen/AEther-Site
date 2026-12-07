@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AETHER 0.7.0 — Personal AI Assistant</title>
+<title>AETHER 0.8.0 — Personal AI Assistant</title>
 <style>
 :root{
   --bg:#020617;
@@ -742,7 +742,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER CORE · FOUNDATION</div>
       <h3>Розумний стиль.<br>Чіткі межі.</h3>
-      <p>AETHER 0.7.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
+      <p>AETHER 0.8.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
       <div class="mascot-slot" aria-hidden="true">
         <div class="mascot-avatar calm" id="mascotAvatar">
           <div class="mascot-rings">
@@ -1114,7 +1114,7 @@ select.field{
     <button class="btn" id="clearLog">Очистити</button>
   </div>
   <div class="panel" id="activityLog">
-    <div class="log-item"><strong>Запущено AETHER 0.7.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
+    <div class="log-item"><strong>Запущено AETHER 0.8.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
   </div>
 </section>
 
@@ -1150,6 +1150,25 @@ select.field{
       <button class="btn primary" id="localAiLoad" type="button">Запустити Local AI</button>
     </div>
     <p class="copy" id="localAiPrivacy" style="margin-top:10px">Local AI обробляє повідомлення на телефоні. Для першого завантаження потрібен інтернет; після цього модель може працювати офлайн.</p>
+  </div>
+  <div class="panel" id="computeNodeSettings" style="margin-bottom:13px">
+    <h3 class="section-title">AEther Phone Network / AI-вузол</h3>
+    <p class="copy">Дозволь своєму телефону добровільно допомагати Telegram-боту AEther. Коли цей телефон онлайн, він може локально обробляти запити людей, які дали згоду. Якщо він зникне, завдання зможе отримати інший доступний телефон.</p>
+    <div class="mini-row"><span>Стан цього телефону</span><strong id="computeNodeState">Перевірка…</strong></div>
+    <div class="mini-row"><span>Телефони онлайн у мережі</span><strong id="computeNodeOnlineCount">—</strong></div>
+    <div class="mini-row"><span>Виконано запитів цим телефоном</span><strong id="computeNodeJobs">0</strong></div>
+    <div class="mini-row"><span>Час участі</span><strong id="computeNodeTime">0 хв</strong></div>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:13px 0;color:var(--muted);font-size:11.5px;line-height:1.55">
+      <input id="computeNodeConsent" type="checkbox" style="margin-top:3px;flex-shrink:0;accent-color:var(--cyan)">
+      <span>Я добровільно дозволяю AEther використовувати ресурси цього телефона. Розумію, що текст запитів Telegram-користувачів, які погодилися на обробку, надходитиме на пристрій і оброблятиметься локально. Необхідно не передавати секретні або конфіденційні дані. Робота може витрачати заряд, мобільний інтернет і нагрівати телефон.</span>
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="computeNodeStart" type="button">Підключити цей телефон</button>
+      <button class="btn danger" id="computeNodeStop" type="button" disabled>Вимкнути вузол</button>
+    </div>
+    <div class="notice" id="computeNodeMessage" style="margin-top:12px">Нагорода: 7 днів Premium за перше успішне підключення — після щонайменше 30 хвилин участі та обробки одного запиту. Повторно на той самий акаунт нагорода не нараховується.</div>
+    <div class="copy" id="computeNodeReward" style="margin-top:9px">Нагорода ще не отримана.</div>
+    <p class="copy" style="margin-top:10px">Телефон працює як вузол лише після твоєї згоди та показує постійне системне сповіщення. Зупинити його можна тут або кнопкою «Вимкнути» у сповіщенні. У браузерній версії ця функція недоступна.</p>
   </div>
   <div class="panel">
     <div class="setting">
@@ -1222,7 +1241,7 @@ select.field{
 
 </main>
 </div>
-<footer>AETHER 0.7.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
+<footer>AETHER 0.8.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
 </div>
 
 <div class="modal-backdrop" id="welcomeModal">
@@ -1488,7 +1507,7 @@ function refreshLocalAiPanel(){
  const download=$('localAiDownload'),load=$('localAiLoad'),picker=$('localAiModelSetting');
  if(!window.AetherLocalAI){
   if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
-  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.7.0 або новіший.';
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.8.0 або новіший.';
   if(download)download.disabled=true;if(load)load.disabled=true;if(picker)picker.disabled=true;
   if(mode)mode.querySelector('option[value="local"]').disabled=true;
   return;
@@ -1755,7 +1774,7 @@ async function selectChat(kind,id){
 function exportData(){const blob=new Blob([JSON.stringify({version:'0.7.0',exportedAt:new Date().toISOString(),state:s,localChats:localChats,activeChat:currentChatId?{id:currentChatId,kind:currentChatKind}:null},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AETHER-0.7.0-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;if(!s.saveHistory){localStorage.removeItem(localChatsKey());localChats=[];if(currentChatKind==='local'){currentChatId=null;currentChatKind=null;localStorage.removeItem(activeChatKey());$('activeChatTitle').textContent='Новий чат';$('messages').innerHTML='';addMessage('Збереження локальної історії вимкнено.','bot')}}save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
-$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.7.0?'))return;localStorage.removeItem(KEY);localStorage.removeItem(localChatsKey());localStorage.removeItem(activeChatKey());localChats=[];currentChatId=null;currentChatKind=null;s={...defaults};$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.8.0?'))return;localStorage.removeItem(KEY);localStorage.removeItem(localChatsKey());localStorage.removeItem(activeChatKey());localChats=[];currentChatId=null;currentChatKind=null;s={...defaults};$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
 if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
 $('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
 
