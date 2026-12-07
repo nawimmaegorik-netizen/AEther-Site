@@ -1439,6 +1439,7 @@ $('localAiLoad').addEventListener('click',()=>{
 refreshLocalAiPanel();
 async function send(text){
  if(s.stopped||s.chatClosed||!accessToken)return;
+ let pendingLocalReservation=null;
  try{
   const mode=s.aiMode||'auto';const localStatus=nativeLocalStatus();
   const useLocal=mode==='local'?(!!localStatus?.ready&&!localStatus?.busy):(mode==='auto'&&!!localStatus?.ready&&!localStatus?.busy);
@@ -1446,10 +1447,18 @@ async function send(text){
   if(mode==='local'&&!localStatus?.ready)throw new Error('Спочатку завантаж і запусти Local AI у Налаштуваннях.');
   if(mode==='local'&&localStatus?.busy)throw new Error('Local AI зараз обробляє інше повідомлення. Зачекай завершення.');
   if(useLocal){
+   // Reserve one account request before local inference. Only quota metadata
+   // reaches the backend; the prompt and answer stay on this device.
+   const reservation=await api('/api/ai/usage/reserve',{method:'POST',body:'{}'});
+   pendingLocalReservation=reservation.reservationId;
+   if(reservation.usage)$('usageInfo').textContent='Залишилось сьогодні: '+reservation.usage.remaining+' / '+reservation.usage.limit+' · Local AI';
    const chat=ensureLocalChat();const context=chat.messages.slice(-8).map(message=>({role:message.role,content:message.content}));
-   saveLocalMessage(chat,'user',text);addMessage(text,'user');
+   addMessage(text,'user');
    const reply=await requestLocalReply(text,currentChatId,context);
-   saveLocalMessage(chat,'assistant',reply);addMessage(reply,'bot');$('usageInfo').textContent='Local AI · зберігається на пристрої';
+   const settled=await api('/api/ai/usage/settle',{method:'POST',body:JSON.stringify({reservationId:pendingLocalReservation,success:true})});
+   pendingLocalReservation=null;
+   saveLocalMessage(chat,'user',text);saveLocalMessage(chat,'assistant',reply);addMessage(reply,'bot');
+   $('usageInfo').textContent='Залишилось сьогодні: '+settled.remaining+' / '+settled.limit+' · Local AI';
    $('activeChatTitle').textContent=chat.title;await loadChats();
   }else{
    if(currentChatKind!=='cloud'){currentChatId=null;currentChatKind=null;$('activeChatTitle').textContent='Новий чат'}
@@ -1457,10 +1466,13 @@ async function send(text){
    const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId,language:s.language||'auto'})});
    currentChatId=data.chatId;currentChatKind='cloud';rememberActiveChat();addMessage(data.reply,'bot');
    if(data.usage)$('usageInfo').textContent='Залишилось сьогодні: '+data.usage.remaining+' / '+data.usage.limit;
-   if($('activeChatTitle').textContent==='Новий чат')$('activeChatTitle').textContent=text.replace(/\s+/g,' ').slice(0,42);
+   if($('activeChatTitle').textContent==='Новий чат')$('activeChatTitle').textContent=text.replace(/\\s+/g,' ').slice(0,42);
    await loadChats();
   }
- }catch(error){addMessage('Не вдалося отримати відповідь: '+error.message,'bot')}
+ }catch(error){
+  if(pendingLocalReservation){await api('/api/ai/usage/settle',{method:'POST',body:JSON.stringify({reservationId:pendingLocalReservation,success:false})}).catch(()=>{});pendingLocalReservation=null}
+  addMessage('Не вдалося отримати відповідь: '+error.message,'bot');await loadUsage();
+ }
  refresh();log('Нове повідомлення в чаті');
 }
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatInput').value.trim();if(!v)return;$('chatInput').value='';send(v)});
