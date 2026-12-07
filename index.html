@@ -904,7 +904,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER × TELEGRAM BOT</div>
       <h3>Твій AETHER у Telegram.</h3>
-      <p>Прив’яжи свій Telegram до акаунта AETHER. Бот матиме окрему історію саме твого акаунта й відповідатиме через Cloud AI.</p>
+      <p>Прив’яжи свій Telegram до акаунта AETHER. Запити обробляються локально на доступних добровільних телефонах мережі AEther. Для передачі запитів на ці пристрої потрібно окремо погодитися з умовами через /agree у боті.</p>
       <div class="mini-row"><span>Стан підключення</span><strong id="telegramConnectionState">Не підключено</strong></div>
       <button class="btn primary" id="telegramLinkButton" type="button">Підключити Telegram</button>
       <a class="btn" id="telegramOpenLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;margin-top:9px">Відкрити бота в Telegram →</a>
@@ -1507,7 +1507,7 @@ function refreshLocalAiPanel(){
  const download=$('localAiDownload'),load=$('localAiLoad'),picker=$('localAiModelSetting');
  if(!window.AetherLocalAI){
   if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
-  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.8.0 або новіший.';
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI та режим AI-вузла потребують Android-застосунок AETHER 0.8.0 або новіший.';
   if(download)download.disabled=true;if(load)load.disabled=true;if(picker)picker.disabled=true;
   if(mode)mode.querySelector('option[value="local"]').disabled=true;
   return;
