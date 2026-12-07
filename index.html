@@ -1327,6 +1327,7 @@ async function activateAccount(user,firstRun=false){
  try{const saved=JSON.parse(localStorage.getItem(activeChatKey())||'null');if(saved?.id&&['cloud','local'].includes(saved.kind))await selectChat(saved.kind,saved.id)}catch(_){}
  await loadUsage();
  if(user.role==='admin'){await friendLoadInvites();await loadAdminUsers();await loadAiControl()}
+ await loadTelegramStatus();await loadFeedbackView();
  const pending=localStorage.getItem('aether_ai_setup_pending');
  if(firstRun||(pending&&pending===String(user.email||''))){$('setupLanguage').value=s.language||'auto';$('aiSetupModal').classList.add('show')}
 }
@@ -1389,7 +1390,81 @@ async function initAuth(){
 function log(msg){const el=document.createElement('div');el.className='log-item';const strong=document.createElement('strong');strong.textContent=msg;el.append(strong,document.createElement('br'),document.createTextNode(new Date().toLocaleTimeString('uk-UA')));$('activityLog').prepend(el)}
 function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));log('Відкрито розділ: '+name)}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-$('telegramPrepare').addEventListener('click',()=>{$('telegramModal').classList.add('show');log('Підготовлено запуск Telegram')});$('telegramCancel').addEventListener('click',()=>{$('telegramModal').classList.remove('show')});$('telegramDeepLink').addEventListener('click',()=>{log('Надіслано запит на відкриття Telegram');$('telegramModal').classList.remove('show')});$('telegramModal').addEventListener('click',e=>{if(e.target===$('telegramModal'))$('telegramModal').classList.remove('show')});
+async function loadTelegramStatus(){
+ if(!currentUser)return;
+ try{
+  const data=await api('/api/telegram/status');
+  $('telegramStatus').textContent=data.configured?'BOT READY':'BOT NOT CONFIGURED';
+  $('telegramConnectionState').textContent=data.connected?'Підключено'+(data.username?' · @'+data.username:''):'Не підключено';
+  $('telegramLinkButton').disabled=!data.configured;
+  $('telegramLinkButton').textContent=data.connected?'Створити новий код':'Підключити Telegram';
+  $('telegramUnlinkButton').style.display=data.connected?'inline-flex':'none';
+  if(!data.configured)$('telegramFeedback').textContent='Адміністратору потрібно налаштувати Telegram bot у Render.';
+ }catch(error){$('telegramStatus').textContent='ПОМИЛКА';$('telegramFeedback').textContent=error.message}
+}
+$('telegramLinkButton').addEventListener('click',async()=>{
+ $('telegramLinkButton').disabled=true;$('telegramFeedback').textContent='Створюю захищений код…';
+ try{
+  const data=await api('/api/telegram/link-code',{method:'POST',body:'{}'});
+  $('telegramLinkCode').textContent=data.code;
+  $('telegramLinkCodeWrap').style.display='block';
+  $('telegramOpenLink').href=data.linkUrl;$('telegramOpenLink').style.display='inline-flex';
+  $('telegramFeedback').textContent='Код діє 10 хвилин. Відкрий бота та натисни Start.';
+ }catch(error){$('telegramFeedback').textContent=error.message}
+ finally{$('telegramLinkButton').disabled=false}
+});
+$('telegramCopyCode').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('telegramLinkCode').textContent);$('telegramFeedback').textContent='Код скопійовано.'}
+ catch(_){$('telegramFeedback').textContent='Не вдалося скопіювати код. Виділи його вручну.'}
+});
+$('telegramUnlinkButton').addEventListener('click',async()=>{
+ if(!confirm('Від’єднати Telegram від цього акаунта AETHER?'))return;
+ try{await api('/api/telegram/link',{method:'DELETE'});$('telegramLinkCodeWrap').style.display='none';$('telegramOpenLink').style.display='none';$('telegramFeedback').textContent='Telegram від’єднано.';await loadTelegramStatus()}
+ catch(error){$('telegramFeedback').textContent=error.message}
+});
+async function loadFeedbackView(){
+ if(!currentUser)return;
+ if(currentUser.role!=='admin')return;
+ $('feedbackOwnerContacts').style.display='block';$('feedbackInbox').style.display='block';
+ try{
+  const data=await api('/api/admin/feedback-contact');
+  $('feedbackOwnerEmail').textContent=data.contact.email;$('feedbackOwnerEmail').href='mailto:'+data.contact.email;
+  const handle=String(data.contact.telegram||'').replace(/^@/,'');
+  $('feedbackOwnerTelegram').textContent=data.contact.telegram;$('feedbackOwnerTelegram').href='https://t.me/'+encodeURIComponent(handle);
+ }catch(error){$('feedbackOwnerEmail').textContent='Контакти недоступні';}
+ await loadFeedbackInbox();
+}
+async function loadFeedbackInbox(){
+ if(!currentUser||currentUser.role!=='admin')return;
+ const box=$('feedbackInboxList');box.textContent='Завантаження…';
+ try{
+  const data=await api('/api/admin/feedback?status=open');
+  box.innerHTML='';
+  if(!data.feedback?.length){box.textContent='Нових повідомлень поки немає.';return}
+  data.feedback.forEach(item=>{
+   const card=document.createElement('div');card.className='panel';card.style.marginTop='9px';
+   const head=document.createElement('div');head.className='mini-row';
+   const title=document.createElement('strong');title.textContent=item.category==='bug'?'Помилка':item.category==='idea'?'Ідея':'Інше';
+   const date=document.createElement('span');date.className='muted';date.textContent=new Date(item.createdAt).toLocaleString();
+   head.append(title,date);
+   const sender=document.createElement('div');sender.className='muted';sender.textContent=item.email;
+   const body=document.createElement('p');body.className='copy';body.textContent=item.message;
+   const done=document.createElement('button');done.className='btn';done.type='button';done.textContent='Позначити переглянутим';
+   done.onclick=async()=>{try{await api('/api/admin/feedback/'+encodeURIComponent(item.id),{method:'PATCH',body:JSON.stringify({status:'reviewed'})});await loadFeedbackInbox()}catch(error){log(error.message)}};
+   card.append(head,sender,body,done);box.append(card);
+  });
+ }catch(error){box.textContent=error.message}
+}
+$('feedbackForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const message=$('feedbackMessage').value.trim();if(message.length<8){$('feedbackStatus').textContent='Додай трохи більше деталей.';return}
+ const submit=$('feedbackForm').querySelector('button[type="submit"]');submit.disabled=true;
+ try{
+  await api('/api/feedback',{method:'POST',body:JSON.stringify({category:$('feedbackCategory').value,message})});
+  $('feedbackMessage').value='';$('feedbackStatus').textContent='Дякую! Відгук збережено в адмін-панелі AETHER.';
+ }catch(error){$('feedbackStatus').textContent=error.message}
+ finally{submit.disabled=false}
+});
 function addMessage(text,who){const el=document.createElement('div');el.className='message '+who;const small=document.createElement('small');small.textContent=who==='user'?'YOU':'AEther';el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
 function refresh(){ $('incidentCount').textContent=s.incidents.length;$('warningCount').textContent=s.warnings;$('memoryCount').textContent=s.incidents.length+' записів';$('agreementState').textContent=s.accepted?'Підтверджено':'Не підтверджено';$('guardianState').textContent=s.stopped?'STOPPED':'ACTIVE';$('dashStop').textContent=s.stopped?'● AEther зупинено':'● Асистент активний';$('dashStop').className='stop-state'+(s.stopped?' stopped':'');$('chatState').textContent=s.chatClosed?'Закритий':(s.stopped?'Призупинений':'Відкритий');$('reputationState').textContent=s.incidents.length?'Є записи про конфліктні епізоди':'Немає зафіксованих порушень';$('acceptedLabel').textContent=s.accepted?'Статус: ознайомлення підтверджено локально ('+new Date(s.acceptedAt).toLocaleString('uk-UA')+').':'Статус: ще не підтверджено.';$('topStatus').textContent=s.stopped?'● GUARDIAN STOP':'● LOCAL CORE ONLINE';$('chatInput').disabled=s.stopped||s.chatClosed;$('chatForm').querySelector('button').disabled=s.stopped||s.chatClosed}
 function recordIncident(text){if(!s.saveMemory)return;s.incidents.push({at:Date.now(),type:'повторна образлива поведінка',sample:text.slice(0,90)});s.incidents=s.incidents.slice(-100);save();refresh();renderMemory()}
