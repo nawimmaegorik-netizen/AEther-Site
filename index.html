@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AETHER 0.7.0 — Personal AI Assistant</title>
+<title>AETHER 0.8.0 — Personal AI Assistant</title>
 <style>
 :root{
   --bg:#020617;
@@ -742,7 +742,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER CORE · FOUNDATION</div>
       <h3>Розумний стиль.<br>Чіткі межі.</h3>
-      <p>AETHER 0.7.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
+      <p>AETHER 0.8.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
       <div class="mascot-slot" aria-hidden="true">
         <div class="mascot-avatar calm" id="mascotAvatar">
           <div class="mascot-rings">
@@ -1533,7 +1533,7 @@ function refreshLocalAiPanel(){
 }
 function computeNodeInstallationId(){
  let id=localStorage.getItem('aether_compute_installation_id');
- if(!id){id=crypto.randomUUID();localStorage.setItem('aether_compute_installation_id',id)}
+ if(!id){id=window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const n=Math.random()*16|0;return(ch==='x'?n:(n&3|8)).toString(16)});localStorage.setItem('aether_compute_installation_id',id)}
  return id;
 }
 async function refreshComputeNodePanel(){
@@ -1617,7 +1617,7 @@ if(window.AetherLocalAI){
  window.addEventListener('aether-local-ai',event=>{
   const d=event.detail||{};
   if(d.type==='reply_chunk'||d.type==='reply_complete'||d.type==='idle')return;
-  refreshLocalAiPanel();
+  refreshLocalAiPanel();refreshComputeNodePanel();
   if(d.type==='download_complete')log('Локальну модель завантажено. Тепер її можна запустити.');
   if(d.type==='ready')log('Local AI готовий до роботи.');
   if(d.type==='error'&&d.message)log('Local AI: '+d.message);
