@@ -257,7 +257,7 @@ h2{font-size:23px;margin:4px 0 0;font-weight:700;letter-spacing:.3px}
 .chat-menu-toggle{display:none;padding:6px 10px}
 .messages{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:rgba(94,234,255,.28) transparent}
 #usageInfo{font-size:11px;color:var(--muted);white-space:nowrap}
-@media(max-width:720px){.chat-shell{height:min(72vh,760px);min-height:460px}.chat-workspace{flex-direction:column}.chat-sidebar{width:100%;flex:0 0 auto;max-height:142px;border-right:0;border-bottom:1px solid var(--line);padding:9px 12px}.chat-sidebar-head{flex-direction:row;align-items:center;justify-content:space-between;padding-bottom:8px}.chat-sidebar-head .btn{width:auto}.chat-list{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:7px 0 2px}.chat-item{flex:0 0 auto;max-width:220px}.chat-item-main{max-width:170px}.chat-main{padding:10px}.chat-menu-toggle{display:inline-flex}}
+@media(max-width:720px){.chat-sidebar.collapsed{display:none}.chat-shell{height:min(72vh,760px);min-height:460px}.chat-workspace{flex-direction:column}.chat-sidebar{width:100%;flex:0 0 auto;max-height:142px;border-right:0;border-bottom:1px solid var(--line);padding:9px 12px}.chat-sidebar-head{flex-direction:row;align-items:center;justify-content:space-between;padding-bottom:8px}.chat-sidebar-head .btn{width:auto}.chat-list{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:7px 0 2px}.chat-item{flex:0 0 auto;max-width:220px}.chat-item-main{max-width:170px}.chat-main{padding:10px}.chat-menu-toggle{display:inline-flex}}
 @media(max-width:420px){.chat-shell{min-height:430px}.chat-toolbar{gap:7px}#usageInfo{font-size:9px}}
 .message{
   max-width:88%;padding:12px 14px;border-radius:16px;
@@ -1260,6 +1260,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){log('Н
 
 let accessToken=sessionStorage.getItem('aether_access_token')||'',currentUser=null,currentChatId=null,currentChatKind=null,localChats=[],preferencesSaveTimer=null;
 const localChatsKey=()=> 'aether-local-chats:'+String(currentUser?.id||'guest');
+const activeChatKey=()=> 'aether-active-chat:'+String(currentUser?.id||'guest');
+function rememberActiveChat(){if(currentChatId&&currentChatKind)localStorage.setItem(activeChatKey(),JSON.stringify({id:currentChatId,kind:currentChatKind}))}
 function readLocalChats(){try{const data=JSON.parse(localStorage.getItem(localChatsKey())||'[]');return Array.isArray(data)?data:[]}catch(_){return[]}}
 function persistLocalChats(){try{localStorage.setItem(localChatsKey(),JSON.stringify(localChats))}catch(_){log('Не вдалося зберегти локальну історію чатів. Перевір вільне місце на пристрої.')}}
 const backendBase=()=>String(s.backendUrl||'https://aether-backend-7wpb.onrender.com').replace(/\/+$/,'');
@@ -1293,6 +1295,7 @@ async function activateAccount(user,firstRun=false){
  show('chat');
  await loadPreferences();
  await loadChats();
+ try{const saved=JSON.parse(localStorage.getItem(activeChatKey())||'null');if(saved?.id&&['cloud','local'].includes(saved.kind))await selectChat(saved.kind,saved.id)}catch(_){}
  await loadUsage();
  if(user.role==='admin'){await friendLoadInvites();await loadAdminUsers();await loadAiControl()}
  const pending=localStorage.getItem('aether_ai_setup_pending');
@@ -1452,7 +1455,7 @@ async function send(text){
    if(currentChatKind!=='cloud'){currentChatId=null;currentChatKind=null;$('activeChatTitle').textContent='Новий чат'}
    addMessage(text,'user');
    const data=await api('/api/ai/chat',{method:'POST',body:JSON.stringify({message:text,chatId:currentChatId,language:s.language||'auto'})});
-   currentChatId=data.chatId;currentChatKind='cloud';addMessage(data.reply,'bot');
+   currentChatId=data.chatId;currentChatKind='cloud';rememberActiveChat();addMessage(data.reply,'bot');
    if(data.usage)$('usageInfo').textContent='Залишилось сьогодні: '+data.usage.remaining+' / '+data.usage.limit;
    if($('activeChatTitle').textContent==='Новий чат')$('activeChatTitle').textContent=text.replace(/\s+/g,' ').slice(0,42);
    await loadChats();
@@ -1463,7 +1466,7 @@ async function send(text){
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatInput').value.trim();if(!v)return;$('chatInput').value='';send(v)});
 function stop(){s.stopped=true;save();refresh();if($('coreStatus'))$('coreStatus').textContent='● BLOCKED BY GUARDIAN';if($('coreGuardian'))$('coreGuardian').textContent='STOPPED';log('Guardian STOP активовано')}function resume(){s.stopped=false;save();refresh();if($('coreStatus'))$('coreStatus').textContent='● CORE READY';if($('coreGuardian'))$('coreGuardian').textContent='ACTIVE';log('Роботу локального чату відновлено')}
 $('quickStop').onclick=stop;$('chatStop').onclick=stop;$('guardianStop').onclick=stop;$('resumeAether').onclick=resume;
-$('newChat').onclick=()=>{if(s.stopped)return;currentChatId=null;currentChatKind=null;s.chatClosed=false;s.warnings=0;$('activeChatTitle').textContent='Новий чат';$('messages').innerHTML='';addMessage('Новий чат. Напиши повідомлення, щоб почати розмову.','bot');loadChats();refresh();log('Створено новий чат')};
+$('newChat').onclick=()=>{if(s.stopped)return;currentChatId=null;currentChatKind=null;localStorage.removeItem(activeChatKey());s.chatClosed=false;s.warnings=0;$('activeChatTitle').textContent='Новий чат';$('messages').innerHTML='';addMessage('Новий чат. Напиши повідомлення, щоб почати розмову.','bot');loadChats();refresh();log('Створено новий чат')};
 $('chatSidebarToggle').onclick=()=>{$('chatSidebar').classList.toggle('collapsed')};
 $('clearMemory').onclick=()=>{if(!confirm('Очистити локальну пам’ять взаємодій?'))return;s.incidents=[];s.warnings=0;save();refresh();renderMemory();log('Пам’ять взаємодій очищено')};$('clearLog').onclick=()=>{$('activityLog').innerHTML='';log('Журнал очищено')};
 function accept(){if(!$('termsCheck').checked||!$('privacyCheck').checked)return;s.accepted=true;s.acceptedAt=Date.now();s.acceptedVersion='draft-0.2';save();refresh();log('Підтверджено ознайомлення з умовами')}$('acceptTerms').onclick=accept;
@@ -1559,7 +1562,7 @@ function ensureLocalChat(){
  if(currentChatKind==='local'&&currentChatId){const existing=localChats.find(chat=>chat.id===currentChatId);if(existing)return existing}
  const id=window.crypto?.randomUUID?crypto.randomUUID():'local-'+Date.now()+'-'+Math.random().toString(36).slice(2);
  const chat={id,title:'Новий чат',createdAt:Date.now(),updatedAt:Date.now(),messages:[]};
- localChats.unshift(chat);currentChatId=id;currentChatKind='local';persistLocalChats();$('activeChatTitle').textContent=chat.title;return chat;
+ localChats.unshift(chat);currentChatId=id;currentChatKind='local';persistLocalChats();rememberActiveChat();$('activeChatTitle').textContent=chat.title;return chat;
 }
 function saveLocalMessage(chat,role,content){
  chat.messages.push({role,content,createdAt:Date.now()});
@@ -1582,7 +1585,7 @@ async function renameChat(kind,id,row,title){
 async function deleteChat(kind,id){
  if(!confirm('Видалити цей чат і всю його історію?'))return;
  try{if(kind==='local'){localChats=localChats.filter(chat=>chat.id!==id);persistLocalChats()}else await api('/api/ai/chats/'+encodeURIComponent(id),{method:'DELETE'});
-  if(currentChatKind===kind&&currentChatId===id){currentChatId=null;currentChatKind=null;$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Чат видалено. Створи нову розмову.','bot')}
+  if(currentChatKind===kind&&currentChatId===id){currentChatId=null;currentChatKind=null;localStorage.removeItem(activeChatKey());$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Чат видалено. Створи нову розмову.','bot')}
   await loadChats();
  }catch(error){log('Не вдалося видалити чат: '+error.message)}
 }
@@ -1603,7 +1606,7 @@ async function loadChats(){
  if(!all.length)box.textContent='Тут з’являтимуться твої розмови.';
 }
 async function selectChat(kind,id){
- try{currentChatKind=kind;currentChatId=id;$('messages').innerHTML='';
+ try{currentChatKind=kind;currentChatId=id;rememberActiveChat();$('messages').innerHTML='';
   if(kind==='local'){const chat=localChats.find(item=>item.id===id)||readLocalChats().find(item=>item.id===id);if(!chat)throw new Error('Локальний чат не знайдено.');
    $('activeChatTitle').textContent=chat.title||'Новий чат';(chat.messages||[]).forEach(message=>addMessage(message.content,message.role==='user'?'user':'bot'));
   }else{const data=await api('/api/ai/chats/'+encodeURIComponent(id));$('activeChatTitle').textContent=data.chat?.title||'Новий чат';(data.messages||[]).forEach(message=>addMessage(message.content,message.role==='user'?'user':'bot'))}
