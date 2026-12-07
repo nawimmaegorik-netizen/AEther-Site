@@ -945,11 +945,11 @@ select.field{
       </form>
       <div id="feedbackStatus" class="muted" role="status" style="margin-top:10px"></div>
     </div>
-    <div class="panel" id="feedbackOwnerContacts" style="display:none">
-      <h3 class="section-title">Контакти власника AETHER</h3>
-      <p class="copy">Ці контакти бачиш лише ти у своєму адмін-акаунті.</p>
-      <div class="mini-row"><span>Електронна пошта</span><a id="feedbackOwnerEmail" href="#"></a></div>
-      <div class="mini-row"><span>Telegram</span><a id="feedbackOwnerTelegram" href="#" target="_blank" rel="noopener noreferrer"></a></div>
+    <div class="panel" id="feedbackOwnerContacts">
+      <h3 class="section-title">Зв’язок із розробником AETHER</h3>
+      <p class="copy">Якщо виникла проблема з акаунтом, оплатою, роботою ШІ або маєш пропозицію — напиши мені напряму.</p>
+      <div class="mini-row"><span>Електронна пошта</span><a id="feedbackOwnerEmail" href="mailto:h82625044@gmail.com">h82625044@gmail.com</a></div>
+      <div class="mini-row"><span>Telegram</span><a id="feedbackOwnerTelegram" href="https://t.me/kN_mind" target="_blank" rel="noopener noreferrer">@kN_mind</a></div>
     </div>
     <div class="panel" id="feedbackInbox" style="display:none">
       <h3 class="section-title">Вхідні повідомлення</h3>
@@ -1435,15 +1435,9 @@ $('telegramUnlinkButton').addEventListener('click',async()=>{
  catch(error){$('telegramFeedback').textContent=error.message}
 });
 async function loadFeedbackView(){
- if(!currentUser)return;
- if(currentUser.role!=='admin')return;
- $('feedbackOwnerContacts').style.display='block';$('feedbackInbox').style.display='block';
- try{
-  const data=await api('/api/admin/feedback-contact');
-  $('feedbackOwnerEmail').textContent=data.contact.email;$('feedbackOwnerEmail').href='mailto:'+data.contact.email;
-  const handle=String(data.contact.telegram||'').replace(/^@/,'');
-  $('feedbackOwnerTelegram').textContent=data.contact.telegram;$('feedbackOwnerTelegram').href='https://t.me/'+encodeURIComponent(handle);
- }catch(error){$('feedbackOwnerEmail').textContent='Контакти недоступні';}
+ $('feedbackOwnerContacts').style.display='block';
+ if(!currentUser||currentUser.role!=='admin')return;
+ $('feedbackInbox').style.display='block';
  await loadFeedbackInbox();
 }
 async function loadFeedbackInbox(){
