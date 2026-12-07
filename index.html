@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AETHER 0.4.0 — Personal AI Assistant</title>
+<title>AETHER 0.5.0 — Personal AI Assistant</title>
 <style>
 :root{
   --bg:#020617;
@@ -733,7 +733,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER CORE · FOUNDATION</div>
       <h3>Розумний стиль.<br>Чіткі межі.</h3>
-      <p>AETHER 0.4.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
+      <p>AETHER 0.5.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
       <div class="mascot-slot" aria-hidden="true">
         <div class="mascot-avatar calm" id="mascotAvatar">
           <div class="mascot-rings">
@@ -767,7 +767,7 @@ select.field{
       <div class="metric-label">SESSION TIME</div>
     </div>
     <div class="panel">
-      <div class="metric">0.4.0</div>
+      <div class="metric">0.5.0</div>
       <div class="metric-label">CORE VERSION</div>
     </div>
     <div class="panel">
@@ -1081,7 +1081,7 @@ select.field{
     <button class="btn" id="clearLog">Очистити</button>
   </div>
   <div class="panel" id="activityLog">
-    <div class="log-item"><strong>Запущено AETHER 0.4.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
+    <div class="log-item"><strong>Запущено AETHER 0.5.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
   </div>
 </section>
 
@@ -1125,7 +1125,7 @@ select.field{
       <input type="checkbox" id="profanitySetting" checked>
     </div>
     <div class="setting">
-      <div><strong>Версія</strong><span class="tag">0.4.0</span></div>
+      <div><strong>Версія</strong><span class="tag">0.5.0</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px">
       <button class="btn" id="exportData2">Експорт даних</button>
@@ -1141,7 +1141,7 @@ select.field{
 <section class="view" id="plans">
   <div class="page-head">
     <div>
-      <div class="eyebrow">ACCESS TIERS / 0.4.0</div>
+      <div class="eyebrow">ACCESS TIERS / 0.5.0</div>
       <h2>Плани доступу</h2>
     </div>
     <span class="tag">PREVIEW</span>
@@ -1182,7 +1182,7 @@ select.field{
 
 </main>
 </div>
-<footer>AETHER 0.4.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
+<footer>AETHER 0.5.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
 </div>
 
 <div class="modal-backdrop" id="welcomeModal">
@@ -1212,7 +1212,7 @@ select.field{
       <button class="btn" id="setupCheckCloud" type="button" style="margin-top:10px">Перевірити готовність Cloud AI</button>
     </div>
     <div class="setup-choice disabled" aria-disabled="true">
-      <strong>◈ Local AI · Android 0.4.0</strong>
+      <strong>◈ Local AI · Android 0.5.0</strong>
       <p>Локальна модель працює на телефоні. Завантаження та запуск доступні в Android-застосунку в розділі Налаштування. У вебверсії Local AI недоступний.</p>
     </div>
     <div class="notice">AETHER не встановлює сторонні APK. Перед завантаженням локальної моделі застосунок покаже її розмір і перевірить ресурси пристрою.</div>
@@ -1359,7 +1359,7 @@ function refreshLocalAiPanel(){
  const download=$('localAiDownload'),load=$('localAiLoad');
  if(!window.AetherLocalAI){
   if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
-  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.4.0 або новіший.';
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.5.0 або новіший.';
   if(download)download.disabled=true;if(load)load.disabled=true;
   if(mode)mode.querySelector('option[value="local"]').disabled=true;
   return;
@@ -1367,7 +1367,13 @@ function refreshLocalAiPanel(){
  if(mode)mode.querySelector('option[value="local"]').disabled=false;
  const st=nativeLocalStatus();if(!st)return;
  if($('localAiStatus'))$('localAiStatus').textContent=st.ready?'ГОТОВИЙ':st.downloading?'ЗАВАНТАЖЕННЯ '+st.progress+'%':st.installed?'МОДЕЛЬ ЗАВАНТАЖЕНО':st.status==='loading'?'ЗАПУСК…':st.error?'ПОМИЛКА':'НЕ ВСТАНОВЛЕНО';
- if($('localAiDetails'))$('localAiDetails').textContent=st.error||('Qwen3 0.6B · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно 614 МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.');
+ const perf=[];
+ if(st.backend&&st.backend!=='none')perf.push('Режим: '+st.backend);
+ if(st.availableRamBytes)perf.push('Вільна RAM: '+(st.availableRamBytes/1073741824).toFixed(1)+' ГБ');
+ if(st.lastInferenceMs)perf.push('Остання відповідь: '+(st.lastInferenceMs/1000).toFixed(1)+' с');
+ if(st.lastChunksPerSecond)perf.push('Швидкість: ~'+st.lastChunksPerSecond.toFixed(1)+' фрагм./с');
+ const base='Qwen3 0.6B · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно 614 МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.';
+ if($('localAiDetails'))$('localAiDetails').textContent=(st.error||base)+(perf.length?'\\n'+perf.join(' · '):'');
  if($('localAiProgress'))$('localAiProgress').value=st.progress||0;
  if(download)download.disabled=!!st.downloading||!!st.installed||!st.deviceSupported;
  if(load)load.disabled=!st.installed||!!st.ready||!!st.busy||!!st.downloading;
@@ -1546,10 +1552,10 @@ async function selectChat(id){
   await loadChats();
  }catch(error){addMessage(error.message,'bot')}
 }
-function exportData(){const blob=new Blob([JSON.stringify({version:'0.4.0',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AETHER-0.4.0-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
+function exportData(){const blob=new Blob([JSON.stringify({version:'0.5.0',exportedAt:new Date().toISOString(),state:s},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AETHER-0.5.0-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
-$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.4.0?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.5.0?'))return;localStorage.removeItem(KEY);s={...defaults};$('messages').innerHTML='';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
 if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
 $('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
 
