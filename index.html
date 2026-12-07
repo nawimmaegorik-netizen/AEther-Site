@@ -729,7 +729,7 @@ select.field{
 </header>
 
 <div class="layout">
-<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="settings" data-i18n="navSettings">⚙　Налаштування</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
+<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="feedback" data-i18n="navFeedback">✉　Зворотний зв’язок</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="settings" data-i18n="navSettings">⚙　Налаштування</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
 
 <main>
 <section class="view active" id="dashboard">
@@ -901,42 +901,64 @@ select.field{
 </section>
 
 <section class="view" id="telegram">
-  <div class="page-head">
-    <div>
-      <div class="eyebrow">TELEGRAM LAUNCH BRIDGE / 010</div>
-      <h2>Підключення Telegram</h2>
-    </div>
-    <span class="muted" style="font-size:10px">ANDROID APP LAUNCH</span>
-  </div>
+  <div class="page-head"><div><div class="eyebrow">TELEGRAM LINK / 010</div><h2>Підключення Telegram</h2></div><span class="muted" id="telegramStatus">Перевірка…</span></div>
   <div class="grid">
     <div class="panel hero">
-      <div class="eyebrow">AEther × TELEGRAM</div>
-      <h3>Почни з інструкції.</h3>
-      <p>Цей модуль допоможе відкрити Telegram із AEther. Спершу ознайомся з тим, як працюватиме майбутня інтеграція та які можливості доступні зараз.</p>
-      <button class="btn primary" id="telegramPrepare">Підготувати запуск →</button>
+      <div class="eyebrow">AETHER × TELEGRAM BOT</div>
+      <h3>Твій AETHER у Telegram.</h3>
+      <p>Прив’яжи свій Telegram до акаунта AETHER. Бот матиме окрему історію саме твого акаунта й відповідатиме через Cloud AI.</p>
+      <div class="mini-row"><span>Стан підключення</span><strong id="telegramConnectionState">Не підключено</strong></div>
+      <button class="btn primary" id="telegramLinkButton" type="button">Підключити Telegram</button>
+      <a class="btn" id="telegramOpenLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;margin-top:9px">Відкрити бота в Telegram →</a>
+      <div id="telegramLinkCodeWrap" class="notice" style="display:none;margin-top:12px">
+        <div class="muted">Одноразовий код · діє 10 хвилин</div><strong id="telegramLinkCode" style="font-size:20px;letter-spacing:3px"></strong>
+        <button class="btn" id="telegramCopyCode" type="button">Копіювати код</button>
+      </div>
+      <button class="btn danger" id="telegramUnlinkButton" type="button" style="display:none;margin-top:10px">Від’єднати Telegram</button>
+      <div id="telegramFeedback" class="muted" role="status" style="margin-top:10px"></div>
     </div>
     <div class="panel">
-      <h3 class="section-title">Як користуватися</h3>
-      <div class="mini-row"><span>1. Прочитай інструкцію</span><span class="tag">Зараз</span></div>
-      <div class="mini-row"><span>2. Натисни «Підготувати запуск»</span><span class="tag">Далі</span></div>
-      <div class="mini-row"><span>3. Підтверди відкриття Telegram</span><span class="tag">Далі</span></div>
-      <div class="mini-row"><span>4. Повернися в AEther після роботи</span><span class="tag">Готово</span></div>
+      <h3 class="section-title">Як підключити</h3>
+      <div class="mini-row"><span>1. Натисни «Підключити Telegram»</span><span class="tag">Код</span></div>
+      <div class="mini-row"><span>2. Відкрий персональне посилання</span><span class="tag">Telegram</span></div>
+      <div class="mini-row"><span>3. Натисни Start у боті</span><span class="tag">Підтвердження</span></div>
+      <div class="mini-row"><span>4. Пиши боту як AETHER</span><span class="tag">Готово</span></div>
+      <p class="copy">Повідомлення боту використовують Cloud AI і спільний денний ліміт акаунта. Local AI на телефоні через Telegram не запускається.</p>
     </div>
     <div class="panel">
-      <h3 class="section-title">Що доступно зараз</h3>
-      <div class="mini-row"><span>Відкриття застосунку Telegram</span><span class="tag">Підтримується</span></div>
-      <div class="mini-row"><span>Читання приватних повідомлень</span><span class="muted">Не підключено</span></div>
-      <div class="mini-row"><span>Автоматичне створення відповідей</span><span class="muted">Не підключено</span></div>
-      <div class="mini-row"><span>Відправлення від твого імені</span><span class="muted">Не підключено</span></div>
+      <h3 class="section-title">Приватність і контроль</h3>
+      <p class="copy">Бот обробляє лише приватні повідомлення, які ти сам надсилаєш йому. Він не читає інші чати, контакти чи групи. Від’єднати його можна тут або командою /unlink.</p>
+      <div class="notice">Не надсилай боту паролі, коди входу чи приватні дані інших людей. Відповіді надсилаються лише в твій чат із ботом.</div>
     </div>
-    <div class="panel">
-      <h3 class="section-title">Важливо про приватність</h3>
-      <p class="copy">Поточна версія лише запускає Telegram через системне посилання. Вона не читає листування, не отримує доступ до контактів і нічого не надсилає. Для майбутнього аналізу повідомлень потрібне окреме підключення з чіткими дозволами та твоїм контролем.</p>
-      <div class="notice">Не вставляй у прототип паролі, коди входу або Telegram-сесійні дані. Нікому не передавай код підтвердження.</div>
+  </div>
+</section>>
+
+
+<section class="view" id="feedback">
+  <div class="page-head"><div><div class="eyebrow">FEEDBACK / 011</div><h2>Зворотний зв’язок</h2></div><span class="muted">AETHER COMMUNITY</span></div>
+  <div class="grid">
+    <div class="panel hero">
+      <h3>Допоможи зробити AETHER кращим.</h3>
+      <p>Опиши помилку, запропонуй функцію або залиш відгук. Повідомлення буде збережено в приватній адмін-панелі AETHER.</p>
+      <form id="feedbackForm" style="display:grid;gap:10px">
+        <label>Тип повідомлення<select class="field" id="feedbackCategory"><option value="bug">Помилка</option><option value="idea">Ідея</option><option value="other">Інше</option></select></label>
+        <label>Твоє повідомлення<textarea class="field" id="feedbackMessage" rows="5" maxlength="2000" placeholder="Опиши, що сталося або що варто покращити…" required></textarea></label>
+        <button class="btn primary" type="submit">Надіслати відгук</button>
+      </form>
+      <div id="feedbackStatus" class="muted" role="status" style="margin-top:10px"></div>
+    </div>
+    <div class="panel" id="feedbackOwnerContacts" style="display:none">
+      <h3 class="section-title">Контакти власника AETHER</h3>
+      <p class="copy">Ці контакти бачиш лише ти у своєму адмін-акаунті.</p>
+      <div class="mini-row"><span>Електронна пошта</span><a id="feedbackOwnerEmail" href="#"></a></div>
+      <div class="mini-row"><span>Telegram</span><a id="feedbackOwnerTelegram" href="#" target="_blank" rel="noopener noreferrer"></a></div>
+    </div>
+    <div class="panel" id="feedbackInbox" style="display:none">
+      <h3 class="section-title">Вхідні повідомлення</h3>
+      <div id="feedbackInboxList" class="muted">Завантаження…</div>
     </div>
   </div>
 </section>
-
 <section class="view" id="personality">
   <div class="panel" style="margin-bottom:13px"><h3 class="section-title">Мій акаунт</h3><div class="mini-row"><span>Користувач</span><strong id="accountEmail">—</strong></div><div class="mini-row"><span>Тип доступу</span><strong id="accountPlan">Free</strong></div></div>
   <div class="panel" style="margin-bottom:13px">
