@@ -91,13 +91,11 @@ header{
 .logo-wrap{
   position:relative;width:50px;height:50px;flex-shrink:0;
 }
-.logo{
-  width:50px;height:50px;border:1.5px solid rgba(94,234,255,.55);
-  border-radius:16px;display:grid;place-items:center;
-  color:var(--cyan);font-weight:900;letter-spacing:-1.5px;
-  background:linear-gradient(145deg,rgba(94,234,255,.18),rgba(79,140,255,.1));
+.logo-img{
+  width:50px;height:50px;display:block;object-fit:cover;border-radius:16px;
+  border:1.5px solid rgba(94,234,255,.55);
   box-shadow:0 0 24px rgba(94,234,255,.35),inset 0 1px 0 rgba(255,255,255,.12);
-  font-size:22px;position:relative;z-index:1;
+  position:relative;z-index:1;background:#020617;
 }
 .mascot-orb{
   position:absolute;inset:-5px;border-radius:20px;
@@ -718,7 +716,7 @@ select.field{
   <div class="brand">
     <div class="logo-wrap">
       <div class="mascot-orb" aria-hidden="true"></div>
-      <div class="logo">A</div>
+      <img class="logo-img" id="brandAvatar" alt="AETHER holographic robot avatar">
     </div>
     <div class="brand-text">
       <h1>AEther</h1>
@@ -1282,6 +1280,20 @@ select.field{
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='aether-002-state';
+async function applyBrandAvatar(){
+ try{
+  const response=await fetch('assets/aether-avatar.jpg.b64',{cache:'force-cache'});
+  if(!response.ok)throw new Error('Avatar asset unavailable');
+  const encoded=(await response.text()).trim();
+  if(!encoded.startsWith('/9j/'))throw new Error('Avatar asset invalid');
+  const imageUrl='data:image/jpeg;base64,'+encoded;
+  const image=$('brandAvatar');if(image)image.src=imageUrl;
+  let icon=document.querySelector('link[rel="icon"]');
+  if(!icon){icon=document.createElement('link');icon.rel='icon';document.head.append(icon)}
+  icon.type='image/jpeg';icon.href=imageUrl;
+ }catch(error){console.warn('AETHER avatar could not be loaded',error)}
+}
+applyBrandAvatar();
 const defaults={language:"auto",aiMode:"auto",mascotColor:"#5eeaff",mascotGlow:true,mascotAccessory:"none",history:[],incidents:[],warnings:0,chatClosed:false,stopped:false,saveHistory:true,saveMemory:true,profanity:true,accepted:false,acceptedAt:null,acceptedVersion:null,backendUrl:'https://aether-backend-7wpb.onrender.com'};
 let s={...defaults};try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')s={...s,...old}}catch(e){}
 let start=Date.now(),timer=null;
