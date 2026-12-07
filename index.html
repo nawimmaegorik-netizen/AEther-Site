@@ -1159,6 +1159,7 @@ select.field{
     </div>
     <div class="mini-row"><span>Стан цього телефона</span><strong id="computeNodeStatus">Перевірка…</strong></div>
     <div class="mini-row"><span>Телефони онлайн у мережі</span><strong id="computeNodeOnline">—</strong></div>
+    <div class="mini-row"><span>Внесок цього телефона</span><strong id="computeNodeProgress">0 / 30 хв · 0 запитів</strong></div>
     <div class="mini-row"><span>Нагорода</span><strong id="computeNodeReward">Premium на 7 днів</strong></div>
     <p class="copy" id="computeNodeDetails">Нагорода нараховується один раз на акаунт після щонайменше 30 хвилин активної роботи вузла та успішної обробки запиту. Повторні підключення її не поновлюють.</p>
     <div class="notice">Важливо: якщо ввімкнути вузол, текст Telegram-запитів і короткий контекст розмови можуть оброблятися на цьому телефоні. Не вмикай режим на спільному пристрої, якщо не згоден із цим. Застосунок покаже постійне сповіщення; робота може витрачати заряд і нагрівати телефон. Вимкнути можна будь-коли.</div>
@@ -1558,6 +1559,8 @@ async function refreshComputeNodePanel(){
   toggle.disabled=false;
   if(status)status.textContent=fresh?'ПІДКЛЮЧЕНО · '+(node.modelId||'Local AI'):node&&node.status==='active'?'ОЧІКУЄ ЗВ’ЯЗКУ':node?'ВИМКНЕНО':'НЕ ПІДКЛЮЧЕНО';
   if(online)online.textContent=String(data.onlineNodes||0);
+  const progress=$('computeNodeProgress');
+  if(progress)progress.textContent=node?Math.min(30,Math.floor(Number(node.onlineSeconds||0)/60))+' / 30 хв · '+Number(node.completedJobs||0)+' запитів':'0 / 30 хв · 0 запитів';
   if(reward)reward.textContent=data.reward?.premiumUntil?'Вже отримано до '+new Date(data.reward.premiumUntil).toLocaleDateString():(data.rewardAvailable?'Доступна після 30 хв + 1 запиту':'Не доступна');
  }catch(error){
   if(status)status.textContent='Сервер тимчасово недоступний';
