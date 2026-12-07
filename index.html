@@ -767,7 +767,7 @@ select.field{
       <div class="metric-label">SESSION TIME</div>
     </div>
     <div class="panel">
-      <div class="metric">0.4.0</div>
+      <div class="metric">0.5.0</div>
       <div class="metric-label">CORE VERSION</div>
     </div>
     <div class="panel">
@@ -1125,7 +1125,7 @@ select.field{
       <input type="checkbox" id="profanitySetting" checked>
     </div>
     <div class="setting">
-      <div><strong>Версія</strong><span class="tag">0.4.0</span></div>
+      <div><strong>Версія</strong><span class="tag">0.5.0</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px">
       <button class="btn" id="exportData2">Експорт даних</button>
@@ -1359,7 +1359,7 @@ function refreshLocalAiPanel(){
  const download=$('localAiDownload'),load=$('localAiLoad');
  if(!window.AetherLocalAI){
   if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
-  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.4.0 або новіший.';
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.5.0 або новіший.';
   if(download)download.disabled=true;if(load)load.disabled=true;
   if(mode)mode.querySelector('option[value="local"]').disabled=true;
   return;
@@ -1367,7 +1367,13 @@ function refreshLocalAiPanel(){
  if(mode)mode.querySelector('option[value="local"]').disabled=false;
  const st=nativeLocalStatus();if(!st)return;
  if($('localAiStatus'))$('localAiStatus').textContent=st.ready?'ГОТОВИЙ':st.downloading?'ЗАВАНТАЖЕННЯ '+st.progress+'%':st.installed?'МОДЕЛЬ ЗАВАНТАЖЕНО':st.status==='loading'?'ЗАПУСК…':st.error?'ПОМИЛКА':'НЕ ВСТАНОВЛЕНО';
- if($('localAiDetails'))$('localAiDetails').textContent=st.error||('Qwen3 0.6B · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно 614 МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.');
+ const perf=[];
+ if(st.backend&&st.backend!=='none')perf.push('Режим: '+st.backend);
+ if(st.availableRamBytes)perf.push('Вільна RAM: '+(st.availableRamBytes/1073741824).toFixed(1)+' ГБ');
+ if(st.lastInferenceMs)perf.push('Остання відповідь: '+(st.lastInferenceMs/1000).toFixed(1)+' с');
+ if(st.lastChunksPerSecond)perf.push('Швидкість: ~'+st.lastChunksPerSecond.toFixed(1)+' фрагм./с');
+ const base='Qwen3 0.6B · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно 614 МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.';
+ if($('localAiDetails'))$('localAiDetails').textContent=(st.error||base)+(perf.length?'\\n'+perf.join(' · '):'');
  if($('localAiProgress'))$('localAiProgress').value=st.progress||0;
  if(download)download.disabled=!!st.downloading||!!st.installed||!st.deviceSupported;
  if(load)load.disabled=!st.installed||!!st.ready||!!st.busy||!!st.downloading;
