@@ -1115,6 +1115,13 @@ select.field{
         <option value="cloud">Cloud AI</option>
       </select>
     </div>
+    <div class="setting">
+      <div><strong>Модель Local AI</strong><div class="muted">1.7B — розумніша, 0.6B — легша для телефону</div></div>
+      <select class="field" id="localAiModelSetting" aria-label="Модель Local AI" style="max-width:210px">
+        <option value="qwen3-1.7b-int4">Qwen3 1.7B INT4</option>
+        <option value="qwen3-0.6b">Qwen3 0.6B</option>
+      </select>
+    </div>
     <div class="mini-row"><span>Локальна модель</span><strong id="localAiStatus">Перевірка…</strong></div>
     <div class="muted" id="localAiDetails" style="font-size:11px;margin:8px 0">Модель працює на телефоні. Потрібне одноразове завантаження приблизно 614 МБ.</div>
     <progress id="localAiProgress" max="100" value="0" style="width:100%;height:8px;accent-color:var(--cyan)"></progress>
@@ -1375,24 +1382,36 @@ function nativeLocalStatus(){
 }
 function refreshLocalAiPanel(){
  const mode=$('aiModeSetting');if(mode)mode.value=s.aiMode||'auto';
- const download=$('localAiDownload'),load=$('localAiLoad');
+ const download=$('localAiDownload'),load=$('localAiLoad'),picker=$('localAiModelSetting');
  if(!window.AetherLocalAI){
   if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
-  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.6.0 або новіший.';
-  if(download)download.disabled=true;if(load)load.disabled=true;
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI потребує Android-застосунок AETHER 0.7.0 або новіший.';
+  if(download)download.disabled=true;if(load)load.disabled=true;if(picker)picker.disabled=true;
   if(mode)mode.querySelector('option[value="local"]').disabled=true;
   return;
  }
  if(mode)mode.querySelector('option[value="local"]').disabled=false;
  const st=nativeLocalStatus();if(!st)return;
+ if(picker){
+  const models=Array.isArray(st.models)?st.models:[];
+  const signature=models.map(m=>m.id+':'+m.name).join('|');
+  if(picker.dataset.signature!==signature&&models.length){
+   picker.innerHTML='';
+   models.forEach(model=>{const option=document.createElement('option');option.value=model.id;option.textContent=model.name+(model.installed?' · є':'');picker.append(option)});
+   picker.dataset.signature=signature;
+  }
+  if(st.modelId)picker.value=st.modelId;
+  picker.disabled=!!st.downloading||!!st.busy;
+ }
  if($('localAiStatus'))$('localAiStatus').textContent=st.ready?'ГОТОВИЙ':st.downloading?'ЗАВАНТАЖЕННЯ '+st.progress+'%':st.installed?'МОДЕЛЬ ЗАВАНТАЖЕНО':st.status==='loading'?'ЗАПУСК…':st.error?'ПОМИЛКА':'НЕ ВСТАНОВЛЕНО';
  const perf=[];
  if(st.backend&&st.backend!=='none')perf.push('Режим: '+st.backend);
  if(st.availableRamBytes)perf.push('Вільна RAM: '+(st.availableRamBytes/1073741824).toFixed(1)+' ГБ');
  if(st.lastInferenceMs)perf.push('Остання відповідь: '+(st.lastInferenceMs/1000).toFixed(1)+' с');
  if(st.lastChunksPerSecond)perf.push('Швидкість: ~'+st.lastChunksPerSecond.toFixed(1)+' фрагм./с');
- const base='Qwen3 0.6B · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно 614 МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.';
- if($('localAiDetails'))$('localAiDetails').textContent=(st.error||base)+(perf.length?'\\n'+perf.join(' · '):'');
+ const modelInfo=(st.models||[]).find(m=>m.id===st.modelId);
+ const base=st.model+' · '+(st.installed?'Модель збережена на цьому пристрої.':'Приблизно '+(modelInfo?.sizeMb||'—')+' МБ для одноразового завантаження.')+' RAM: потрібні щонайменше 6 ГБ.';
+ if($('localAiDetails'))$('localAiDetails').textContent=(st.error||base)+(perf.length?'\n'+perf.join(' · '):'');
  if($('localAiProgress'))$('localAiProgress').value=st.progress||0;
  if(download)download.disabled=!!st.downloading||!!st.installed||!st.deviceSupported;
  if(load)load.disabled=!st.installed||!!st.ready||!!st.busy||!!st.downloading;
@@ -1427,9 +1446,14 @@ $('aiModeSetting').addEventListener('change',()=>{
  s.aiMode=$('aiModeSetting').value;save();refreshLocalAiPanel();
  log('Режим AI змінено: '+s.aiMode.toUpperCase());
 });
+$('localAiModelSetting').addEventListener('change',()=>{
+ if(!window.AetherLocalAI)return;
+ window.AetherLocalAI.selectModel($('localAiModelSetting').value);
+ refreshLocalAiPanel();
+});
 $('localAiDownload').addEventListener('click',()=>{
  if(!window.AetherLocalAI)return;
- if(!confirm('Завантажити локальну модель Qwen3 0.6B (приблизно 614 МБ) у пам’ять AETHER?'))return;
+ const st=nativeLocalStatus();const model=(st?.models||[]).find(m=>m.id===st?.modelId);if(!confirm('Завантажити '+(st?.model||'Local AI')+' (приблизно '+(model?.sizeMb||'невідомо')+' МБ) у пам’ять AETHER?'))return;
  window.AetherLocalAI.downloadModel();refreshLocalAiPanel();
 });
 $('localAiLoad').addEventListener('click',()=>{
