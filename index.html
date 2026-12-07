@@ -1358,7 +1358,7 @@ async function activateAccount(user,firstRun=false){
  try{const saved=JSON.parse(localStorage.getItem(activeChatKey())||'null');if(saved?.id&&['cloud','local'].includes(saved.kind))await selectChat(saved.kind,saved.id)}catch(_){}
  await loadUsage();
  if(user.role==='admin'){await friendLoadInvites();await loadAdminUsers();await loadAiControl()}
- await loadTelegramStatus();await loadFeedbackView();
+ await loadTelegramStatus();await loadFeedbackView();await refreshComputeNodePanel();
  const pending=localStorage.getItem('aether_ai_setup_pending');
  if(firstRun||(pending&&pending===String(user.email||''))){$('setupLanguage').value=s.language||'auto';$('aiSetupModal').classList.add('show')}
 }
@@ -1583,6 +1583,111 @@ $('localAiLoad').addEventListener('click',()=>{
  window.AetherLocalAI.loadModel();refreshLocalAiPanel();
 });
 refreshLocalAiPanel();
+
+function computeNodeInstallationId(){
+ const key='aether-compute-installation:'+String(currentUser?.id||'guest');
+ let id=localStorage.getItem(key)||'';
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){
+  if(window.crypto&&typeof window.crypto.randomUUID==='function')id=window.crypto.randomUUID();
+  else id='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
+  localStorage.setItem(key,id);
+ }
+ return id;
+}
+function computeNodeDuration(seconds){
+ const total=Math.max(0,Number(seconds)||0);
+ if(total>=3600)return Math.floor(total/3600)+' год '+Math.floor((total%3600)/60)+' хв';
+ return Math.floor(total/60)+' хв';
+}
+function computeNodeMessage(message,isError=false){
+ const el=$('computeNodeMessage');if(!el)return;
+ el.textContent=message;
+ el.style.borderColor=isError?'rgba(251,113,133,.5)':'';
+ el.style.color=isError?'#fda4af':'';
+}
+async function refreshComputeNodePanel(){
+ if(!currentUser||!accessToken)return;
+ const start=$('computeNodeStart'),stop=$('computeNodeStop');
+ if(!window.AetherLocalAI){
+  $('computeNodeState').textContent='Лише в Android APK';
+  $('computeNodeOnlineCount').textContent='—';
+  $('computeNodeJobs').textContent='—';
+  $('computeNodeTime').textContent='—';
+  start.disabled=true;stop.disabled=true;
+  computeNodeMessage('AI-вузол доступний лише в Android-застосунку AEther 0.8.0.',true);
+  return;
+ }
+ try{
+  const data=await api('/api/compute/status');
+  const installationId=computeNodeInstallationId();
+  const node=(data.nodes||[]).find(item=>item.installationId===installationId);
+  const online=!!node&&node.status==='active'&&(Date.now()-new Date(node.lastSeenAt).getTime())<90000;
+  $('computeNodeState').textContent=online?'ОНЛАЙН':node?.status==='active'?'НЕ ВІДПОВІДАЄ':'ВИМКНЕНО';
+  $('computeNodeOnlineCount').textContent=String(data.onlineNodes??0);
+  $('computeNodeJobs').textContent=String(node?.completedJobs??0);
+  $('computeNodeTime').textContent=computeNodeDuration(node?.onlineSeconds??0);
+  const local=nativeLocalStatus();
+  start.disabled=online||!local?.installed||!local?.deviceSupported;
+  stop.disabled=!node||node.status!=='active';
+  if(!local?.installed)computeNodeMessage('Спочатку завантаж модель Local AI у цьому телефоні.',true);
+  else if(!local?.deviceSupported)computeNodeMessage('Цей телефон не відповідає мінімальним вимогам пам’яті для вузла.',true);
+  else if(online)computeNodeMessage('Телефон підключений до мережі AEther. Він може отримувати завдання, поки має інтернет.');
+  else if(node?.status==='active')computeNodeMessage('Сервер не бачив цей телефон останні 90 секунд. Можна спробувати підключити його знову.');
+  else computeNodeMessage('Телефон зараз не бере участі в обчисленнях.');
+  if(data.reward){
+   const until=new Date(data.reward.premiumUntil);
+   $('computeNodeReward').textContent='Premium за участь уже нараховано. Діє до: '+until.toLocaleString();
+  }else if(data.rewardAvailable){
+   $('computeNodeReward').textContent='Перша нагорода ще доступна: 7 днів Premium після 30 хвилин онлайн і щонайменше одного виконаного завдання.';
+  }else{
+   $('computeNodeReward').textContent='Одноразову нагороду для цього акаунта вже використано.';
+  }
+ }catch(error){
+  $('computeNodeState').textContent='Немає зв’язку';
+  start.disabled=true;stop.disabled=true;
+  computeNodeMessage('Не вдалося перевірити стан вузла: '+error.message,true);
+ }
+}
+async function startComputeNode(){
+ if(!window.AetherLocalAI){computeNodeMessage('Ця функція доступна лише в Android APK.',true);return}
+ if(!$('computeNodeConsent').checked){computeNodeMessage('Підтверди добровільну участь і прочитай умови перед підключенням.',true);return}
+ const local=nativeLocalStatus();
+ if(!local?.installed){computeNodeMessage('Спочатку завантаж модель Local AI.',true);return}
+ if(!local?.deviceSupported){computeNodeMessage('Телефон не відповідає мінімальним вимогам для AI-вузла.',true);return}
+ try{
+  if(!window.AetherLocalAI.requestNodeNotificationPermission()){
+   computeNodeMessage('Надай AEther дозвіл на сповіщення, потім натисни підключення ще раз.');
+   return;
+  }
+  $('computeNodeStart').disabled=true;
+  computeNodeMessage('Реєструю телефон у мережі AEther…');
+  const installationId=computeNodeInstallationId();
+  const registered=await api('/api/compute/node/register',{method:'POST',body:JSON.stringify({installationId,modelId:local.modelId})});
+  window.AetherLocalAI.startComputeNode(registered.nodeToken);
+  computeNodeMessage('Телефон зареєстровано. Запускаю фоновий AI-вузол…');
+  setTimeout(()=>refreshComputeNodePanel(),2500);
+ }catch(error){
+  computeNodeMessage('Не вдалося підключити телефон: '+error.message,true);
+  $('computeNodeStart').disabled=false;
+ }
+}
+async function stopComputeNode(){
+ $('computeNodeStop').disabled=true;
+ try{
+  await api('/api/compute/node/pause',{method:'POST',body:JSON.stringify({installationId:computeNodeInstallationId()})});
+  window.AetherLocalAI.stopComputeNode();
+  computeNodeMessage('Участь цього телефона призупинено.');
+ }catch(error){
+  computeNodeMessage('Не вдалося оновити стан вузла: '+error.message,true);
+  try{window.AetherLocalAI.stopComputeNode()}catch(_){}
+ }
+ setTimeout(()=>refreshComputeNodePanel(),1500);
+}
+$('computeNodeStart').addEventListener('click',startComputeNode);
+$('computeNodeStop').addEventListener('click',stopComputeNode);
+refreshComputeNodePanel();
+setInterval(()=>{if(currentUser&&window.AetherLocalAI)refreshComputeNodePanel()},30000);
+
 async function send(text){
  if(s.stopped||s.chatClosed||!accessToken)return;
  let pendingLocalReservation=null;
