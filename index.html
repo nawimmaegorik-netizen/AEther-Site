@@ -1581,7 +1581,7 @@ async function renameChat(kind,id,row,title){
 }
 async function deleteChat(kind,id){
  if(!confirm('Видалити цей чат і всю його історію?'))return;
- try{if(kind==='local'){localChats=localChats.filter(chat=>chat.id!==id);persistLocalChats()}else await api('/api/ai/chats/'+encodeURIComponent(id),{method:'DELETE')};
+ try{if(kind==='local'){localChats=localChats.filter(chat=>chat.id!==id);persistLocalChats()}else await api('/api/ai/chats/'+encodeURIComponent(id),{method:'DELETE'});
   if(currentChatKind===kind&&currentChatId===id){currentChatId=null;currentChatKind=null;$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Чат видалено. Створи нову розмову.','bot')}
   await loadChats();
  }catch(error){log('Не вдалося видалити чат: '+error.message)}
