@@ -1136,14 +1136,14 @@ select.field{
       </select>
     </div>
     <div class="setting">
-      <div><strong>Модель Local AI</strong><div class="muted">1.7B — розумніша, 0.6B — легша для телефону</div></div>
+      <div><strong>Модель Local AI</strong><div class="muted">Gemma 4 E2B — потужніша; Qwen 1.7B — резервна; Qwen 0.6B — легка</div></div>
       <select class="field" id="localAiModelSetting" aria-label="Модель Local AI" style="max-width:210px">
         <option value="qwen3-1.7b-int4">Qwen3 1.7B INT4</option>
         <option value="qwen3-0.6b">Qwen3 0.6B</option>
       </select>
     </div>
     <div class="mini-row"><span>Локальна модель</span><strong id="localAiStatus">Перевірка…</strong></div>
-    <div class="muted" id="localAiDetails" style="font-size:11px;margin:8px 0">Модель працює на телефоні. Потрібне одноразове завантаження приблизно 614 МБ.</div>
+    <div class="muted" id="localAiDetails" style="font-size:11px;margin:8px 0">Модель працює на телефоні. Завантаження Gemma 4 (приблизно 2,58 ГБ) підтримує продовження після переривання.</div>
     <progress id="localAiProgress" max="100" value="0" style="width:100%;height:8px;accent-color:var(--cyan)"></progress>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn" id="localAiDownload" type="button">Завантажити модель</button>
