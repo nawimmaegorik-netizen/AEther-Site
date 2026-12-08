@@ -1170,6 +1170,13 @@ select.field{
     <div class="copy" id="computeNodeReward" style="margin-top:9px">Нагорода ще не отримана.</div>
     <p class="copy" style="margin-top:10px">Телефон працює як вузол лише після твоєї згоди та показує постійне системне сповіщення. Зупинити його можна тут або кнопкою «Вимкнути» у сповіщенні. У браузерній версії ця функція недоступна.</p>
   </div>
+  <div class="panel" id="ownerAdminAccess" style="margin-bottom:13px" hidden>
+    <h3 class="section-title">Адмін-доступ / Власник AEther</h3>
+    <p class="copy">Цей розділ доступний лише акаунту власника, визначеному на сервері. Отримання ролі ADMIN захищене перевіркою акаунта, а не просто натисканням кнопки.</p>
+    <div class="mini-row"><span>Статус власника</span><strong id="ownerAdminStatus">Перевірка…</strong></div>
+    <button class="btn primary" id="ownerClaimAdmin" type="button" disabled>Отримати роль ADMIN</button>
+    <p class="copy" id="ownerAdminMessage" style="margin-top:10px">Роль адміністратора може отримати лише власник AEther.</p>
+  </div>
   <div class="panel">
     <div class="setting">
       <div><strong>Зберігати історію чату</strong><div class="muted">Local AI — на пристрої; Cloud AI — в акаунті</div></div>
@@ -1334,6 +1341,45 @@ async function api(path,options={}){
  if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
  return data;
 }
+async function refreshOwnerAdminAccess(){
+ const panel=$('ownerAdminAccess');
+ if(!currentUser||!accessToken){panel.hidden=true;return}
+ try{
+  const data=await api('/api/auth/admin-claim-status');
+  panel.hidden=!data.eligible&&!data.isAdmin;
+  const status=$('ownerAdminStatus'),button=$('ownerClaimAdmin'),message=$('ownerAdminMessage');
+  if(data.isAdmin){
+   status.textContent='ADMIN';
+   button.disabled=true;
+   button.textContent='Роль ADMIN активна';
+   message.textContent='Цей акаунт уже має адміністративний доступ.';
+  }else if(data.eligible){
+   status.textContent='Власник підтверджений';
+   button.disabled=false;
+   button.textContent='Отримати роль ADMIN';
+   message.textContent='Лише цей акаунт може отримати єдину роль адміністратора AEther.';
+  }else{
+   panel.hidden=true;
+  }
+ }catch(error){
+  panel.hidden=true;
+  console.warn('Owner admin status unavailable:',error.message);
+ }
+}
+$('ownerClaimAdmin').addEventListener('click',async()=>{
+ const button=$('ownerClaimAdmin'),message=$('ownerAdminMessage');
+ if(!confirm('Підтвердити отримання єдиної ролі ADMIN для акаунта власника AEther?'))return;
+ button.disabled=true;
+ message.textContent='Перевіряю право власника та надаю доступ…';
+ try{
+  const data=await api('/api/auth/claim-admin',{method:'POST',body:JSON.stringify({})});
+  await finishLogin(data);
+  message.textContent='Роль ADMIN успішно активована.';
+ }catch(error){
+  message.textContent=error.message;
+  button.disabled=false;
+ }
+});
 function authMessage(message){$('authMessage').textContent=message||''}
 function authMode(mode){
  const forms={login:'authLoginForm',register:'authRegisterForm',admin:'authAdminForm'};
@@ -1358,7 +1404,7 @@ async function activateAccount(user,firstRun=false){
  try{const saved=JSON.parse(localStorage.getItem(activeChatKey())||'null');if(saved?.id&&['cloud','local'].includes(saved.kind))await selectChat(saved.kind,saved.id)}catch(_){}
  await loadUsage();
  if(user.role==='admin'){await friendLoadInvites();await loadAdminUsers();await loadAiControl()}
- await loadTelegramStatus();await loadFeedbackView();await refreshComputeNodePanel();
+ await loadTelegramStatus();await loadFeedbackView();await refreshComputeNodePanel();await refreshOwnerAdminAccess();
  const pending=localStorage.getItem('aether_ai_setup_pending');
  if(firstRun||(pending&&pending===String(user.email||''))){$('setupLanguage').value=s.language||'auto';$('aiSetupModal').classList.add('show')}
 }
