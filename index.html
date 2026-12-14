@@ -766,7 +766,7 @@ select.field{
 </header>
 
 <div class="layout">
-<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="feedback" data-i18n="navFeedback">✉　Зворотний зв’язок</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="settings" data-i18n="navSettings">⚙　Налаштування</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
+<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="feedback" data-i18n="navFeedback">✉　Зворотний зв’язок</button><button class="nav-btn" data-view="contributions" data-i18n="navContributions">◉　Мій внесок</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="settings" data-i18n="navSettings">⚙　Налаштування</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
 
 <main>
 <section class="view active" id="dashboard">
@@ -968,7 +968,7 @@ select.field{
       <div class="notice">Не надсилай боту паролі, коди входу чи приватні дані інших людей. Відповіді надсилаються лише в твій чат із ботом.</div>
     </div>
   </div>
-</section>>
+</section>
 
 
 <section class="view" id="feedback">
@@ -993,6 +993,29 @@ select.field{
     <div class="panel" id="feedbackInbox" style="display:none">
       <h3 class="section-title">Вхідні повідомлення</h3>
       <div id="feedbackInboxList" class="muted">Завантаження…</div>
+    </div>
+  </div>
+</section>
+<section class="view" id="contributions">
+  <div class="page-head">
+    <div><div class="eyebrow">AEther NETWORK / CONTRIBUTIONS</div><h2>Мій внесок у мережу</h2></div>
+    <button class="btn primary" id="refreshContributions" type="button">Оновити</button>
+  </div>
+  <p class="copy">Тут відображається реальна робота твого AI-вузла. Завершені завдання дають більше балів, ніж просто час онлайн.</p>
+  <div class="grid">
+    <div class="panel"><div class="metric" id="contributionPoints">—</div><div class="metric-label">БАЛИ ВНЕСКУ</div></div>
+    <div class="panel"><div class="metric" id="contributionJobs">—</div><div class="metric-label">ВИКОНАНО ЗАВДАНЬ</div></div>
+    <div class="panel"><div class="metric" id="contributionMinutes">—</div><div class="metric-label">ХВИЛИН ОНЛАЙН</div></div>
+    <div class="panel"><div class="metric" id="contributionRank">—</div><div class="metric-label">МІСЦЕ В РЕЙТИНГУ</div></div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">Наступна ціль</h3>
+      <div id="contributionMilestone" class="copy">Завантажую статистику…</div>
+      <div class="muted" id="contributionStatus" role="status" style="margin-top:9px"></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">Рейтинг учасників</h3>
+      <p class="copy">Імена, email та ID акаунтів не показуються. У списку використовуються лише анонімні позиції.</p>
+      <div id="contributionLeaderboard" class="muted">Завантаження рейтингу…</div>
     </div>
   </div>
 </section>
@@ -1574,7 +1597,7 @@ async function initAuth(){
 }
 
 function log(msg){const el=document.createElement('div');el.className='log-item';const strong=document.createElement('strong');strong.textContent=msg;el.append(strong,document.createElement('br'),document.createTextNode(new Date().toLocaleTimeString('uk-UA')));$('activityLog').prepend(el)}
-function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));log('Відкрито розділ: '+name)}
+function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='contributions')loadContributionCenter();log('Відкрито розділ: '+name)}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 async function loadTelegramStatus(){
  if(!currentUser)return;
@@ -1608,6 +1631,31 @@ $('telegramUnlinkButton').addEventListener('click',async()=>{
  try{await api('/api/telegram/link',{method:'DELETE'});$('telegramLinkCodeWrap').style.display='none';$('telegramOpenLink').style.display='none';$('telegramFeedback').textContent='Telegram від’єднано.';await loadTelegramStatus()}
  catch(error){$('telegramFeedback').textContent=error.message}
 });
+async function loadContributionCenter(){
+ const status=$('contributionStatus'),leaderboard=$('contributionLeaderboard');
+ status.textContent='Оновлюю статистику…';leaderboard.textContent='Завантаження рейтингу…';
+ try{
+  const [stats,board]=await Promise.all([api('/api/compute/contributions'),api('/api/compute/leaderboard')]);
+  $('contributionPoints').textContent=String(stats.points??0);
+  $('contributionJobs').textContent=String(stats.completedJobs??0);
+  $('contributionMinutes').textContent=String(stats.onlineMinutes??0);
+  $('contributionRank').textContent=stats.rank==null?'—':'#'+stats.rank;
+  $('contributionMilestone').textContent=stats.nextMilestone==null?'Усі поточні цілі досягнуті.':'До наступної цілі '+stats.nextMilestone+' балів залишилося '+stats.pointsToNextMilestone+' балів.';
+  leaderboard.innerHTML='';
+  if(!board.entries?.length){leaderboard.textContent='Поки немає учасників із завершеними завданнями.'}
+  else{
+   board.entries.forEach(entry=>{
+    const row=document.createElement('div');row.className='mini-row';
+    const name=document.createElement('strong');name.textContent='#'+entry.rank+' · '+entry.participant;
+    const value=document.createElement('span');value.className='muted';value.textContent=entry.points+' балів · '+entry.completedJobs+' завдань · '+entry.onlineMinutes+' хв';
+    row.append(name,value);leaderboard.append(row);
+   });
+  }
+  if(board.me&&board.me.rank==null)status.textContent='Твій внесок поки не потрапив до рейтингу. Після першого виконаного завдання з’явиться позиція.';
+  else status.textContent='Статистику оновлено. Бали: 10 за виконане завдання та 1 за кожні 10 хвилин онлайн.';
+ }catch(error){status.textContent='Не вдалося завантажити статистику: '+error.message;leaderboard.textContent='Рейтинг тимчасово недоступний.'}
+}
+$('refreshContributions').addEventListener('click',loadContributionCenter);
 async function loadFeedbackView(){
  $('feedbackOwnerContacts').style.display='block';
  if(!currentUser||currentUser.role!=='admin')return;
@@ -1902,8 +1950,8 @@ function welcomeCheck(){$('welcomeAccept').disabled=!$('welcomeTerms').checked||
 
  // Per-account language and mascot appearance.
  const languageCopy={
- uk:{navChat:"◈　Чат",navTerms:"▤　Умови",navTelegram:"➤　Telegram",navFeedback:"✉　Зворотний зв’язок",navPersonality:"✧　Особистість",navSettings:"⚙　Налаштування",personalityTitle:"Особистість AEther",languageTitle:"Мова застосунку",languageLabel:"Мова інтерфейсу та відповідей",languageHelp:"Авто — відповідати мовою твого повідомлення",mascotTitle:"Зовнішність мого AEther",mascotHelp:"Зміни вигляд робота. Налаштування зберігаються у твоєму акаунті.",colorLabel:"Колір робота",glowLabel:"Світіння",accessoryLabel:"Аксесуар",settingsTitle:"Налаштування"},
- en:{navChat:"◈　Chat",navTerms:"▤　Terms",navTelegram:"➤　Telegram",navFeedback:"✉　Feedback",navPersonality:"✧　Personality",navSettings:"⚙　Settings",personalityTitle:"AEther personality",languageTitle:"App language",languageLabel:"Interface and reply language",languageHelp:"Auto — reply in the language of your message",mascotTitle:"My AEther appearance",mascotHelp:"Customize the robot. Settings are saved to your account.",colorLabel:"Robot color",glowLabel:"Glow",accessoryLabel:"Accessory",settingsTitle:"Settings"}
+ uk:{navChat:"◈　Чат",navTerms:"▤　Умови",navTelegram:"➤　Telegram",navFeedback:"✉　Зворотний зв’язок",navContributions:"◉　Мій внесок",navPersonality:"✧　Особистість",navSettings:"⚙　Налаштування",personalityTitle:"Особистість AEther",languageTitle:"Мова застосунку",languageLabel:"Мова інтерфейсу та відповідей",languageHelp:"Авто — відповідати мовою твого повідомлення",mascotTitle:"Зовнішність мого AEther",mascotHelp:"Зміни вигляд робота. Налаштування зберігаються у твоєму акаунті.",colorLabel:"Колір робота",glowLabel:"Світіння",accessoryLabel:"Аксесуар",settingsTitle:"Налаштування"},
+ en:{navChat:"◈　Chat",navTerms:"▤　Terms",navTelegram:"➤　Telegram",navFeedback:"✉　Feedback",navContributions:"◉　My contribution",navPersonality:"✧　Personality",navSettings:"⚙　Settings",personalityTitle:"AEther personality",languageTitle:"App language",languageLabel:"Interface and reply language",languageHelp:"Auto — reply in the language of your message",mascotTitle:"My AEther appearance",mascotHelp:"Customize the robot. Settings are saved to your account.",colorLabel:"Robot color",glowLabel:"Glow",accessoryLabel:"Accessory",settingsTitle:"Settings"}
  };
  function applyLanguage(){if(!["auto","uk","en"].includes(s.language))s.language="auto";const lang=s.language==="auto"?"uk":s.language;const dict=languageCopy[lang]||languageCopy.uk;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(dict[key])el.textContent=dict[key]});document.documentElement.lang=lang;}
  function applyMascotAppearance(){const color=s.mascotColor||"#5eeaff",accessory=s.mascotAccessory||"none";["mascotAvatar","customMascotPreview"].forEach(id=>{const el=$(id);if(!el)return;el.style.setProperty("--mascot-color",color);el.dataset.accessory=accessory;el.classList.toggle("no-glow",s.mascotGlow===false)});$("mascotColor").value=color;$("mascotGlow").checked=s.mascotGlow!==false;$("mascotAccessory").value=accessory;$("languagePreference").value=s.language||"auto";}
