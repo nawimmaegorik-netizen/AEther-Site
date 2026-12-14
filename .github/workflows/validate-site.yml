@@ -31,8 +31,15 @@ jobs:
           const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
           const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
-          for (const id of ['settings', 'aiModeSetting', 'localAiDownload', 'localAiLoad', 'aiSetupModal']) {
+          for (const id of ['settings', 'aiModeSetting', 'localAiDownload', 'localAiLoad', 'aiSetupModal', 'authForgotForm', 'authResetForm', 'forgotPasswordButton', 'resendVerificationButton', 'resetPasswordInput']) {
             if (!ids.includes(id)) throw new Error('Missing required UI element: ' + id);
           }
+          for (const endpoint of ['/api/auth/verify-email', '/api/auth/resend-verification', '/api/auth/forgot-password', '/api/auth/reset-password']) {
+            if (!html.includes(endpoint)) throw new Error('Missing auth integration endpoint: ' + endpoint);
+          }
+          if (html.includes('value="ru"') || /^\s*ru:\\{navChat/m.test(html)) {
+            throw new Error('Russian localization must not be present in the website UI');
+          }
+          if (!html.includes('data.verificationRequired')) throw new Error('Registration must wait for email verification');
           NODE
           node --check /tmp/aether-inline.js
