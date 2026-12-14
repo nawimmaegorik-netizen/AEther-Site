@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#020617">
-<title>AETHER 0.8.0 — Personal AI Assistant</title>
+<title>AETHER 0.9.0 — Personal AI Assistant</title>
 <style>
 :root{
   --bg:#020617;
@@ -691,7 +691,7 @@ select.field{
 #authGate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,.96);backdrop-filter:blur(18px)}
 .auth-card{width:min(460px,100%);padding:26px;border:1px solid var(--line-strong);border-radius:24px;background:linear-gradient(145deg,rgba(10,27,51,.98),rgba(4,12,28,.98));box-shadow:var(--shadow),var(--glow)}
 .auth-card h1{margin:0 0 6px;letter-spacing:4px}.auth-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.auth-tabs .active{border-color:var(--cyan);box-shadow:var(--glow)}
-.auth-form{display:grid;gap:10px}.auth-form[hidden]{display:none}.auth-form label{font-size:12px;color:var(--muted)}.auth-form input{width:100%;margin-top:5px}#authMessage{min-height:20px;margin-top:12px;color:var(--warn);font-size:12px;overflow-wrap:anywhere}
+.auth-form{display:grid;gap:10px}.auth-form[hidden]{display:none}.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.auth-actions .btn{flex:1;min-width:145px;font-size:11px}.auth-form label{font-size:12px;color:var(--muted)}.auth-form input{width:100%;margin-top:5px}#authMessage{min-height:20px;margin-top:12px;color:var(--warn);font-size:12px;overflow-wrap:anywhere}
 /* ChatGPT-like conversation list is styled in the chat workspace rules above. */.admin-user{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 /* User-controlled AEther mascot appearance */
 .mascot-avatar{--mascot-color:var(--cyan)}
@@ -711,7 +711,46 @@ select.field{
 </style>
 </head>
 <body>
-<div id="authGate"><div class="auth-card"><div class="eyebrow">SECURE ACCESS / AEther</div><h1>AEther</h1><p class="copy">Особистий простір AI. Вхід доступний власнику та користувачам із запрошенням.</p><div class="auth-tabs"><button class="btn active" type="button" data-auth-mode="login">Увійти</button><button class="btn" type="button" data-auth-mode="register">Реєстрація</button><button class="btn" type="button" data-auth-mode="admin">Перший адміністратор</button></div><form class="auth-form" id="authLoginForm"><label>Email<input class="field" id="loginEmail" type="email" autocomplete="username" required></label><label>Пароль<input class="field" id="loginPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Увійти в AEther</button></form><form class="auth-form" id="authRegisterForm" hidden><label>Код запрошення<input class="field" id="registerInvite" autocomplete="off" required></label><label>Email<input class="field" id="registerEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="registerPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити акаунт</button></form><form class="auth-form" id="authAdminForm" hidden><p class="copy">Одноразове створення єдиного адміністратора. ADMIN_TOKEN використовується лише для початкового налаштування.</p><label>ADMIN_TOKEN із Render<input class="field" id="bootstrapToken" type="password" autocomplete="off" required></label><label>Твій email<input class="field" id="bootstrapEmail" type="email" autocomplete="email" required></label><label>Пароль (12–200 символів)<input class="field" id="bootstrapPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label><button class="btn primary" type="submit">Створити мій адмін-акаунт</button></form><div id="authMessage" role="status"></div><div class="panel" style="margin-top:16px"><strong>Потрібна допомога?</strong><p class="copy">Не вдається увійти або виникла проблема? Напиши розробнику AETHER.</p><div class="mini-row"><a href="mailto:h82625044@gmail.com">h82625044@gmail.com</a><a href="https://t.me/kN_mind" target="_blank" rel="noopener noreferrer">@kN_mind</a></div></div></div></div><div class="app" id="aetherApp" style="display:none">
+<div id="authGate"><div class="auth-card">
+<div class="eyebrow">SECURE ACCESS / AEther</div><h1>AEther</h1>
+<p class="copy">Особистий простір AI. Вхід доступний власнику та користувачам із запрошенням.</p>
+<div class="auth-tabs">
+<button class="btn active" type="button" data-auth-mode="login">Увійти</button>
+<button class="btn" type="button" data-auth-mode="register">Реєстрація</button>
+<button class="btn" type="button" data-auth-mode="admin">Перший адміністратор</button>
+</div>
+<form class="auth-form" id="authLoginForm">
+<label>Email<input class="field" id="loginEmail" type="email" autocomplete="username" required></label>
+<label>Пароль<input class="field" id="loginPassword" type="password" autocomplete="current-password" required></label>
+<button class="btn primary" type="submit">Увійти в AEther</button>
+<div class="auth-actions"><button class="btn" id="forgotPasswordButton" type="button">Забули пароль?</button><button class="btn" id="resendVerificationButton" type="button">Надіслати лист підтвердження</button></div>
+</form>
+<form class="auth-form" id="authRegisterForm" hidden>
+<label>Код запрошення<input class="field" id="registerInvite" autocomplete="off" required></label>
+<label>Email<input class="field" id="registerEmail" type="email" autocomplete="email" required></label>
+<label>Пароль (12–200 символів)<input class="field" id="registerPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label>
+<button class="btn primary" type="submit">Створити акаунт</button>
+<p class="copy">Після реєстрації на email надійде посилання для підтвердження. До підтвердження вхід недоступний.</p>
+</form>
+<form class="auth-form" id="authForgotForm" hidden>
+<label>Email акаунта<input class="field" id="forgotEmail" type="email" autocomplete="email" required></label>
+<button class="btn primary" type="submit">Надіслати посилання для відновлення</button>
+<button class="btn" type="button" data-auth-mode="login">Назад до входу</button>
+</form>
+<form class="auth-form" id="authResetForm" hidden>
+<label>Новий пароль (12–200 символів)<input class="field" id="resetPasswordInput" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label>
+<button class="btn primary" type="submit">Зберегти новий пароль</button>
+</form>
+<form class="auth-form" id="authAdminForm" hidden>
+<p class="copy">Одноразове створення єдиного адміністратора. ADMIN_TOKEN використовується лише для початкового налаштування.</p>
+<label>ADMIN_TOKEN із Render<input class="field" id="bootstrapToken" type="password" autocomplete="off" required></label>
+<label>Твій email<input class="field" id="bootstrapEmail" type="email" autocomplete="email" required></label>
+<label>Пароль (12–200 символів)<input class="field" id="bootstrapPassword" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label>
+<button class="btn primary" type="submit">Створити мій адмін-акаунт</button>
+</form>
+<div id="authMessage" role="status" aria-live="polite"></div>
+<div class="panel" style="margin-top:16px"><strong>Потрібна допомога?</strong><p class="copy">Не вдається увійти або виникла проблема? Напиши розробнику AEther.</p><div class="mini-row"><a href="mailto:h82625044@gmail.com">h82625044@gmail.com</a><a href="https://t.me/kN_mind" target="_blank" rel="noopener noreferrer">@kN_mind</a></div></div>
+</div></div><div class="app" id="aetherApp" style="display:none">
 <header>
   <div class="brand">
     <div class="logo-wrap">
@@ -727,7 +766,7 @@ select.field{
 </header>
 
 <div class="layout">
-<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="feedback" data-i18n="navFeedback">✉　Зворотний зв’язок</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="settings" data-i18n="navSettings">⚙　Налаштування</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
+<aside><div class="nav-label">AEther MENU</div><button class="nav-btn active" data-view="chat" data-i18n="navChat">◈　Чат</button><button class="nav-btn" data-view="terms" data-i18n="navTerms">▤　Умови</button><button class="nav-btn" data-view="telegram" data-i18n="navTelegram">➤　Telegram</button><button class="nav-btn" data-view="feedback" data-i18n="navFeedback">✉　Зворотний зв’язок</button><button class="nav-btn" data-view="contributions" data-i18n="navContributions">◉　Мій внесок</button><button class="nav-btn" data-view="personality" data-i18n="navPersonality">✧　Особистість</button><button class="nav-btn" data-view="settings" data-i18n="navSettings">⚙　Налаштування</button><button class="nav-btn" data-view="friends" data-role="admin" style="display:none">⛨　Адмін-панель</button><div class="nav-label" id="accountLabel" style="margin-top:18px">ACCOUNT</div><button class="nav-btn" id="logoutButton">↪　Вийти</button></aside>
 
 <main>
 <section class="view active" id="dashboard">
@@ -742,7 +781,7 @@ select.field{
     <div class="panel hero">
       <div class="eyebrow">AETHER CORE · FOUNDATION</div>
       <h3>Розумний стиль.<br>Чіткі межі.</h3>
-      <p>AETHER 0.8.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
+      <p>AETHER 0.9.0 — приватний AI-простір із Cloud AI та Android Local AI, історією чатів, персональними налаштуваннями й контролем доступу. Auto обирає готову локальну модель або переходить на Cloud AI.</p>
       <div class="mascot-slot" aria-hidden="true">
         <div class="mascot-avatar calm" id="mascotAvatar">
           <div class="mascot-rings">
@@ -776,7 +815,7 @@ select.field{
       <div class="metric-label">SESSION TIME</div>
     </div>
     <div class="panel">
-      <div class="metric">0.8.0</div>
+      <div class="metric">0.9.0</div>
       <div class="metric-label">CORE VERSION</div>
     </div>
     <div class="panel">
@@ -929,7 +968,7 @@ select.field{
       <div class="notice">Не надсилай боту паролі, коди входу чи приватні дані інших людей. Відповіді надсилаються лише в твій чат із ботом.</div>
     </div>
   </div>
-</section>>
+</section>
 
 
 <section class="view" id="feedback">
@@ -957,12 +996,35 @@ select.field{
     </div>
   </div>
 </section>
+<section class="view" id="contributions">
+  <div class="page-head">
+    <div><div class="eyebrow">AEther NETWORK / CONTRIBUTIONS</div><h2>Мій внесок у мережу</h2></div>
+    <button class="btn primary" id="refreshContributions" type="button">Оновити</button>
+  </div>
+  <p class="copy">Тут відображається реальна робота твого AI-вузла. Завершені завдання дають більше балів, ніж просто час онлайн.</p>
+  <div class="grid">
+    <div class="panel"><div class="metric" id="contributionPoints">—</div><div class="metric-label">БАЛИ ВНЕСКУ</div></div>
+    <div class="panel"><div class="metric" id="contributionJobs">—</div><div class="metric-label">ВИКОНАНО ЗАВДАНЬ</div></div>
+    <div class="panel"><div class="metric" id="contributionMinutes">—</div><div class="metric-label">ХВИЛИН ОНЛАЙН</div></div>
+    <div class="panel"><div class="metric" id="contributionRank">—</div><div class="metric-label">МІСЦЕ В РЕЙТИНГУ</div></div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">Наступна ціль</h3>
+      <div id="contributionMilestone" class="copy">Завантажую статистику…</div>
+      <div class="muted" id="contributionStatus" role="status" style="margin-top:9px"></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3 class="section-title">Рейтинг учасників</h3>
+      <p class="copy">Імена, email та ID акаунтів не показуються. У списку використовуються лише анонімні позиції.</p>
+      <div id="contributionLeaderboard" class="muted">Завантаження рейтингу…</div>
+    </div>
+  </div>
+</section>
 <section class="view" id="personality">
   <div class="panel" style="margin-bottom:13px"><h3 class="section-title">Мій акаунт</h3><div class="mini-row"><span>Користувач</span><strong id="accountEmail">—</strong></div><div class="mini-row"><span>Тип доступу</span><strong id="accountPlan">Free</strong></div></div>
   <div class="panel" style="margin-bottom:13px">
     <h3 class="section-title" data-i18n="languageTitle">Мова застосунку</h3>
     <div class="setting"><div><strong data-i18n="languageLabel">Мова інтерфейсу та відповідей</strong><div class="muted" data-i18n="languageHelp">Авто — відповідати мовою твого повідомлення</div></div>
-      <select class="field" id="languagePreference" style="max-width:155px"><option value="auto">Автоматично</option><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select>
+      <select class="field" id="languagePreference" style="max-width:155px"><option value="auto">Автоматично</option><option value="uk">Українська</option><option value="en">English</option></select>
     </div>
   </div>
   <div class="panel" style="margin-bottom:13px">
@@ -1114,7 +1176,7 @@ select.field{
     <button class="btn" id="clearLog">Очистити</button>
   </div>
   <div class="panel" id="activityLog">
-    <div class="log-item"><strong>Запущено AETHER 0.8.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
+    <div class="log-item"><strong>Запущено AETHER 0.9.0</strong><br>Інтерфейс готовий. Стан AI перевіряється окремо.</div>
   </div>
 </section>
 
@@ -1191,7 +1253,7 @@ select.field{
       <input type="checkbox" id="profanitySetting" checked>
     </div>
     <div class="setting">
-      <div><strong>Версія</strong><span class="tag">0.8.0</span></div>
+      <div><strong>Версія</strong><span class="tag">0.9.0</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px">
       <button class="btn" id="exportData2">Експорт даних</button>
@@ -1207,7 +1269,7 @@ select.field{
 <section class="view" id="plans">
   <div class="page-head">
     <div>
-      <div class="eyebrow">ACCESS TIERS / 0.8.0</div>
+      <div class="eyebrow">ACCESS TIERS / 0.9.0</div>
       <h2>Плани доступу</h2>
     </div>
     <span class="tag">PREVIEW</span>
@@ -1248,7 +1310,7 @@ select.field{
 
 </main>
 </div>
-<footer>AETHER 0.8.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
+<footer>AETHER 0.9.0 • PERSONAL AI ASSISTANT • WEB + ANDROID</footer>
 </div>
 
 <div class="modal-backdrop" id="welcomeModal">
@@ -1270,7 +1332,7 @@ select.field{
     <p class="copy">Спочатку обери мову. Режим AI можна буде змінити в налаштуваннях.</p>
     <label class="copy" for="setupLanguage">Мова інтерфейсу та відповідей</label>
     <select class="field" id="setupLanguage" style="width:100%;margin:7px 0 14px">
-      <option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option><option value="auto">Автоматично</option>
+      <option value="uk">Українська</option><option value="en">English</option><option value="auto">Автоматично</option>
     </select>
     <div class="setup-choice active">
       <strong>☁ Cloud AI · доступний за налаштування провайдера</strong>
@@ -1278,7 +1340,7 @@ select.field{
       <button class="btn" id="setupCheckCloud" type="button" style="margin-top:10px">Перевірити готовність Cloud AI</button>
     </div>
     <div class="setup-choice disabled" aria-disabled="true">
-      <strong>◈ Local AI · Android 0.8.0</strong>
+      <strong>◈ Local AI · Android 0.9.0</strong>
       <p>Локальна модель працює на телефоні. Завантаження та запуск доступні в Android-застосунку в розділі Налаштування. У вебверсії Local AI недоступний.</p>
     </div>
     <div class="notice">AETHER не встановлює сторонні APK. Перед завантаженням локальної моделі застосунок покаже її розмір і перевірить ресурси пристрою.</div>
@@ -1421,14 +1483,18 @@ $('ownerClaimAdmin').addEventListener('click',async()=>{
 });
 function authMessage(message){$('authMessage').textContent=message||''}
 function authMode(mode){
- const forms={login:'authLoginForm',register:'authRegisterForm',admin:'authAdminForm'};
+ const forms={login:'authLoginForm',register:'authRegisterForm',forgot:'authForgotForm',reset:'authResetForm',admin:'authAdminForm'};
  Object.keys(forms).forEach(key=>$(forms[key]).hidden=key!==mode);
  document.querySelectorAll('[data-auth-mode]').forEach(button=>button.classList.toggle('active',button.dataset.authMode===mode));
  authMessage('');
 }
 document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>authMode(button.dataset.authMode)));
-const inviteFromUrl=new URLSearchParams(location.search).get('invite');
+const authParams=new URLSearchParams(location.search);
+const inviteFromUrl=authParams.get('invite');
+let verifyEmailToken=authParams.get('verifyEmail')||'';
+let resetPasswordToken=authParams.get('resetPassword')||'';
 if(inviteFromUrl)$('registerInvite').value=inviteFromUrl;
+function cleanAuthUrl(){const u=new URL(location.href);u.searchParams.delete('verifyEmail');u.searchParams.delete('resetPassword');history.replaceState({},'',u.pathname+u.search+u.hash);}
 async function activateAccount(user,firstRun=false){
  currentUser=user;localChats=readLocalChats();currentChatId=null;currentChatKind=null;
  $('authGate').style.display='none';
@@ -1452,6 +1518,23 @@ async function finishLogin(data,firstRun=false){
  sessionStorage.setItem('aether_access_token',accessToken);
  await activateAccount(data.user,firstRun);
 }
+$('forgotPasswordButton').addEventListener('click',()=>{$('forgotEmail').value=$('loginEmail').value.trim();authMode('forgot')});
+$('resendVerificationButton').addEventListener('click',async()=>{
+ const email=$('loginEmail').value.trim();if(!email){authMessage('Спочатку введи email у полі входу.');$('loginEmail').focus();return}
+ try{const data=await api('/api/auth/resend-verification',{method:'POST',body:JSON.stringify({email})});authMessage(data.message||'Якщо акаунту потрібне підтвердження, лист буде надіслано.')}
+ catch(error){authMessage(error.message)}
+});
+$('authForgotForm').addEventListener('submit',async event=>{
+ event.preventDefault();authMessage('Надсилаю запит…');
+ try{const data=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email:$('forgotEmail').value.trim()})});authMessage(data.message||'Якщо акаунт існує та підтверджений, лист буде надіслано.')}
+ catch(error){authMessage(error.message)}
+});
+$('authResetForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!resetPasswordToken){authMessage('Посилання для відновлення відсутнє або вже використане.');return}
+ authMessage('Оновлюю пароль…');
+ try{const data=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:resetPasswordToken,password:$('resetPasswordInput').value})});resetPasswordToken='';cleanAuthUrl();$('resetPasswordInput').value='';authMode('login');authMessage(data.message||'Пароль оновлено. Тепер можна увійти.')}
+ catch(error){authMessage(error.message)}
+});
 $('authLoginForm').addEventListener('submit',async event=>{
  event.preventDefault();authMessage('Виконується вхід…');
  try{const data=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('loginEmail').value,password:$('loginPassword').value})});await finishLogin(data)}
@@ -1459,7 +1542,9 @@ $('authLoginForm').addEventListener('submit',async event=>{
 });
 $('authRegisterForm').addEventListener('submit',async event=>{
  event.preventDefault();authMessage('Створюється акаунт…');
- try{const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});localStorage.setItem('aether_ai_setup_pending',String(data.user?.email||''));await finishLogin(data,true)}
+ try{const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email:$('registerEmail').value,password:$('registerPassword').value,inviteToken:$('registerInvite').value.trim()})});
+  if(data.verificationRequired){$('loginEmail').value=data.email||$('registerEmail').value;authMode('login');authMessage(data.message||'Акаунт створено. Перевір пошту та підтверди email перед входом.');return}
+  localStorage.setItem('aether_ai_setup_pending',String(data.user?.email||''));await finishLogin(data,true)}
  catch(error){authMessage(error.message)}
 });
 $('authAdminForm').addEventListener('submit',async event=>{
@@ -1496,6 +1581,14 @@ $('logoutButton').addEventListener('click',()=>{
  $('aetherApp').style.display='none';$('authGate').style.display='flex';authMode('login');authMessage('Вихід виконано.');
 });
 async function initAuth(){
+ if(resetPasswordToken){$('aetherApp').style.display='none';$('authGate').style.display='flex';authMode('reset');authMessage('Введи новий пароль для свого акаунта.');return}
+ if(verifyEmailToken){
+  $('aetherApp').style.display='none';$('authGate').style.display='flex';authMode('login');authMessage('Підтверджую email…');
+  const token=verifyEmailToken;verifyEmailToken='';cleanAuthUrl();
+  try{const data=await api('/api/auth/verify-email',{method:'POST',body:JSON.stringify({token})});await finishLogin(data);authMessage('Email підтверджено.')}
+  catch(error){authMessage(error.message+' За потреби можна запросити новий лист підтвердження.')}
+  return;
+ }
  if(accessToken){
   try{const data=await api('/api/me');await activateAccount(data.user);return}
   catch{sessionStorage.removeItem('aether_access_token');accessToken=''}
@@ -1504,7 +1597,7 @@ async function initAuth(){
 }
 
 function log(msg){const el=document.createElement('div');el.className='log-item';const strong=document.createElement('strong');strong.textContent=msg;el.append(strong,document.createElement('br'),document.createTextNode(new Date().toLocaleTimeString('uk-UA')));$('activityLog').prepend(el)}
-function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));log('Відкрито розділ: '+name)}
+function show(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='contributions')loadContributionCenter();log('Відкрито розділ: '+name)}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 async function loadTelegramStatus(){
  if(!currentUser)return;
@@ -1538,6 +1631,31 @@ $('telegramUnlinkButton').addEventListener('click',async()=>{
  try{await api('/api/telegram/link',{method:'DELETE'});$('telegramLinkCodeWrap').style.display='none';$('telegramOpenLink').style.display='none';$('telegramFeedback').textContent='Telegram від’єднано.';await loadTelegramStatus()}
  catch(error){$('telegramFeedback').textContent=error.message}
 });
+async function loadContributionCenter(){
+ const status=$('contributionStatus'),leaderboard=$('contributionLeaderboard');
+ status.textContent='Оновлюю статистику…';leaderboard.textContent='Завантаження рейтингу…';
+ try{
+  const [stats,board]=await Promise.all([api('/api/compute/contributions'),api('/api/compute/leaderboard')]);
+  $('contributionPoints').textContent=String(stats.points??0);
+  $('contributionJobs').textContent=String(stats.completedJobs??0);
+  $('contributionMinutes').textContent=String(stats.onlineMinutes??0);
+  $('contributionRank').textContent=stats.rank==null?'—':'#'+stats.rank;
+  $('contributionMilestone').textContent=stats.nextMilestone==null?'Усі поточні цілі досягнуті.':'До наступної цілі '+stats.nextMilestone+' балів залишилося '+stats.pointsToNextMilestone+' балів.';
+  leaderboard.innerHTML='';
+  if(!board.entries?.length){leaderboard.textContent='Поки немає учасників із завершеними завданнями.'}
+  else{
+   board.entries.forEach(entry=>{
+    const row=document.createElement('div');row.className='mini-row';
+    const name=document.createElement('strong');name.textContent='#'+entry.rank+' · '+entry.participant;
+    const value=document.createElement('span');value.className='muted';value.textContent=entry.points+' балів · '+entry.completedJobs+' завдань · '+entry.onlineMinutes+' хв';
+    row.append(name,value);leaderboard.append(row);
+   });
+  }
+  if(board.me&&board.me.rank==null)status.textContent='Твій внесок поки не потрапив до рейтингу. Після першого виконаного завдання з’явиться позиція.';
+  else status.textContent='Статистику оновлено. Бали: 10 за виконане завдання та 1 за кожні 10 хвилин онлайн.';
+ }catch(error){status.textContent='Не вдалося завантажити статистику: '+error.message;leaderboard.textContent='Рейтинг тимчасово недоступний.'}
+}
+$('refreshContributions').addEventListener('click',loadContributionCenter);
 async function loadFeedbackView(){
  $('feedbackOwnerContacts').style.display='block';
  if(!currentUser||currentUser.role!=='admin')return;
@@ -1592,7 +1710,7 @@ function refreshLocalAiPanel(){
  const download=$('localAiDownload'),load=$('localAiLoad'),picker=$('localAiModelSetting');
  if(!window.AetherLocalAI){
   if($('localAiStatus'))$('localAiStatus').textContent='Доступно лише в Android APK';
-  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI та режим AI-вузла потребують Android-застосунок AETHER 0.8.0 або новіший.';
+  if($('localAiDetails'))$('localAiDetails').textContent='У вебверсії працює Cloud AI. Local AI та режим AI-вузла потребують Android-застосунок AETHER 0.9.0 або новіший.';
   if(download)download.disabled=true;if(load)load.disabled=true;if(picker)picker.disabled=true;
   if(mode)mode.querySelector('option[value="local"]').disabled=true;
   return;
@@ -1699,7 +1817,7 @@ async function refreshComputeNodePanel(){
   $('computeNodeJobs').textContent='—';
   $('computeNodeTime').textContent='—';
   start.disabled=true;stop.disabled=true;
-  computeNodeMessage('AI-вузол доступний лише в Android-застосунку AEther 0.8.0.',true);
+  computeNodeMessage('AI-вузол доступний лише в Android-застосунку AEther 0.9.0.',true);
   return;
  }
  try{
@@ -1832,13 +1950,12 @@ function welcomeCheck(){$('welcomeAccept').disabled=!$('welcomeTerms').checked||
 
  // Per-account language and mascot appearance.
  const languageCopy={
- uk:{navChat:"◈　Чат",navTerms:"▤　Умови",navTelegram:"➤　Telegram",navFeedback:"✉　Зворотний зв’язок",navPersonality:"✧　Особистість",navSettings:"⚙　Налаштування",personalityTitle:"Особистість AEther",languageTitle:"Мова застосунку",languageLabel:"Мова інтерфейсу та відповідей",languageHelp:"Авто — відповідати мовою твого повідомлення",mascotTitle:"Зовнішність мого AEther",mascotHelp:"Зміни вигляд робота. Налаштування зберігаються у твоєму акаунті.",colorLabel:"Колір робота",glowLabel:"Світіння",accessoryLabel:"Аксесуар",settingsTitle:"Налаштування"},
- ru:{navChat:"◈　Чат",navTerms:"▤　Условия",navTelegram:"➤　Telegram",navFeedback:"✉　Обратная связь",navPersonality:"✧　Личность",navSettings:"⚙　Настройки",personalityTitle:"Личность AEther",languageTitle:"Язык приложения",languageLabel:"Язык интерфейса и ответов",languageHelp:"Авто — отвечать на языке твоего сообщения",mascotTitle:"Внешность моего AEther",mascotHelp:"Измени внешний вид робота. Настройки сохраняются в твоём аккаунте.",colorLabel:"Цвет робота",glowLabel:"Свечение",accessoryLabel:"Аксессуар",settingsTitle:"Настройки"},
- en:{navChat:"◈　Chat",navTerms:"▤　Terms",navTelegram:"➤　Telegram",navFeedback:"✉　Feedback",navPersonality:"✧　Personality",navSettings:"⚙　Settings",personalityTitle:"AEther personality",languageTitle:"App language",languageLabel:"Interface and reply language",languageHelp:"Auto — reply in the language of your message",mascotTitle:"My AEther appearance",mascotHelp:"Customize the robot. Settings are saved to your account.",colorLabel:"Robot color",glowLabel:"Glow",accessoryLabel:"Accessory",settingsTitle:"Settings"}
+ uk:{navChat:"◈　Чат",navTerms:"▤　Умови",navTelegram:"➤　Telegram",navFeedback:"✉　Зворотний зв’язок",navContributions:"◉　Мій внесок",navPersonality:"✧　Особистість",navSettings:"⚙　Налаштування",personalityTitle:"Особистість AEther",languageTitle:"Мова застосунку",languageLabel:"Мова інтерфейсу та відповідей",languageHelp:"Авто — відповідати мовою твого повідомлення",mascotTitle:"Зовнішність мого AEther",mascotHelp:"Зміни вигляд робота. Налаштування зберігаються у твоєму акаунті.",colorLabel:"Колір робота",glowLabel:"Світіння",accessoryLabel:"Аксесуар",settingsTitle:"Налаштування"},
+ en:{navChat:"◈　Chat",navTerms:"▤　Terms",navTelegram:"➤　Telegram",navFeedback:"✉　Feedback",navContributions:"◉　My contribution",navPersonality:"✧　Personality",navSettings:"⚙　Settings",personalityTitle:"AEther personality",languageTitle:"App language",languageLabel:"Interface and reply language",languageHelp:"Auto — reply in the language of your message",mascotTitle:"My AEther appearance",mascotHelp:"Customize the robot. Settings are saved to your account.",colorLabel:"Robot color",glowLabel:"Glow",accessoryLabel:"Accessory",settingsTitle:"Settings"}
  };
- function applyLanguage(){const lang=s.language==="auto"?"uk":s.language;const dict=languageCopy[lang]||languageCopy.uk;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(dict[key])el.textContent=dict[key]});document.documentElement.lang=lang;}
+ function applyLanguage(){if(!["auto","uk","en"].includes(s.language))s.language="auto";const lang=s.language==="auto"?"uk":s.language;const dict=languageCopy[lang]||languageCopy.uk;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(dict[key])el.textContent=dict[key]});document.documentElement.lang=lang;}
  function applyMascotAppearance(){const color=s.mascotColor||"#5eeaff",accessory=s.mascotAccessory||"none";["mascotAvatar","customMascotPreview"].forEach(id=>{const el=$(id);if(!el)return;el.style.setProperty("--mascot-color",color);el.dataset.accessory=accessory;el.classList.toggle("no-glow",s.mascotGlow===false)});$("mascotColor").value=color;$("mascotGlow").checked=s.mascotGlow!==false;$("mascotAccessory").value=accessory;$("languagePreference").value=s.language||"auto";}
- async function loadPreferences(){try{const data=await api("/api/me/preferences");Object.assign(s,data.preferences||{});save();applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Налаштування завантажено з акаунта.";}catch(error){applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Не вдалося завантажити налаштування: "+error.message;}}
+ async function loadPreferences(){try{const data=await api("/api/me/preferences");Object.assign(s,data.preferences||{});if(!["auto","uk","en"].includes(s.language))s.language="auto";save();applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Налаштування завантажено з акаунта.";}catch(error){applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Не вдалося завантажити налаштування: "+error.message;}}
  async function savePreferences(){clearTimeout(preferencesSaveTimer);$("preferencesStatus").textContent="Збереження…";preferencesSaveTimer=setTimeout(async()=>{try{const data=await api("/api/me/preferences",{method:"PUT",body:JSON.stringify({language:s.language,mascotColor:s.mascotColor,mascotGlow:s.mascotGlow,mascotAccessory:s.mascotAccessory})});Object.assign(s,data.preferences||{});save();applyLanguage();applyMascotAppearance();$("preferencesStatus").textContent="Збережено в акаунті.";}catch(error){$("preferencesStatus").textContent="Не вдалося зберегти: "+error.message;}},350);}
  $("languagePreference").addEventListener("change",e=>{s.language=e.target.value;applyLanguage();savePreferences()});
  $("mascotColor").addEventListener("input",e=>{s.mascotColor=e.target.value;applyMascotAppearance();savePreferences()});
@@ -1971,10 +2088,10 @@ async function selectChat(kind,id){
   await loadChats();
  }catch(error){addMessage(error.message,'bot')}
 }
-function exportData(){const blob=new Blob([JSON.stringify({version:'0.8.0',exportedAt:new Date().toISOString(),state:s,localChats:localChats,activeChat:currentChatId?{id:currentChatId,kind:currentChatKind}:null},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AETHER-0.8.0-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
+function exportData(){const blob=new Blob([JSON.stringify({version:'0.9.0',exportedAt:new Date().toISOString(),state:s,localChats:localChats,activeChat:currentChatId?{id:currentChatId,kind:currentChatKind}:null},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AETHER-0.9.0-backup.json';a.click();URL.revokeObjectURL(url);log('Створено локальну резервну копію')}$('exportData').onclick=exportData;$('exportData2').onclick=exportData;
 $('historySetting').checked=s.saveHistory;$('memorySetting').checked=s.saveMemory;$('profanitySetting').checked=s.profanity;
 $('historySetting').onchange=e=>{s.saveHistory=e.target.checked;if(!s.saveHistory){localStorage.removeItem(localChatsKey());localChats=[];if(currentChatKind==='local'){currentChatId=null;currentChatKind=null;localStorage.removeItem(activeChatKey());$('activeChatTitle').textContent='Новий чат';$('messages').innerHTML='';addMessage('Збереження локальної історії вимкнено.','bot')}}save();log('Налаштування історії змінено')};$('memorySetting').onchange=e=>{s.saveMemory=e.target.checked;save();log('Налаштування пам’яті змінено')};$('profanitySetting').onchange=e=>{s.profanity=e.target.checked;save();log('Налаштування стилю змінено')};
-$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.8.0?'))return;localStorage.removeItem(KEY);localStorage.removeItem(localChatsKey());localStorage.removeItem(activeChatKey());localChats=[];currentChatId=null;currentChatKind=null;s={...defaults};$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
+$('resetButton').onclick=()=>{if(!confirm('Скинути всі локальні дані AETHER 0.9.0?'))return;localStorage.removeItem(KEY);localStorage.removeItem(localChatsKey());localStorage.removeItem(activeChatKey());localChats=[];currentChatId=null;currentChatKind=null;s={...defaults};$('messages').innerHTML='';$('activeChatTitle').textContent='Новий чат';addMessage('Локальні дані скинуто. Введи /help для команд.','bot');$('historySetting').checked=true;$('memorySetting').checked=true;$('profanitySetting').checked=true;refresh();renderMemory();log('Локальні дані скинуто')};
 if(s.saveHistory&&Array.isArray(s.history)&&s.history.length){$('messages').innerHTML='';s.history.forEach(m=>{addMessage(m.text,'user');addMessage(m.reply,'bot')})}
 $('dateNow').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'});function tick(){if(s.stopped)return;const sec=Math.floor((Date.now()-start)/1000);$('sessionTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}timer=setInterval(tick,1000);
 
